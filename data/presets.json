@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "profiles": [
+    {
+      "id": "solo",
+      "label": "Solo / light bag",
+      "short_label": "Solo",
+      "require_step_free": false,
+      "description": "Can take stairs, escalators, and lifts at normal pace."
+    },
+    {
+      "id": "heavy_luggage",
+      "label": "Heavy luggage",
+      "short_label": "Heavy Bag",
+      "require_step_free": true,
+      "description": "Avoids stairs; prefers lifts and ramps with extra clearance."
+    },
+    {
+      "id": "senior",
+      "label": "Senior / slow pace",
+      "short_label": "Senior",
+      "require_step_free": true,
+      "description": "Step-free routes only with slower walking speed."
+    },
+    {
+      "id": "lift_only",
+      "label": "Step-free / lift-only",
+      "short_label": "Lift-Only",
+      "require_step_free": true,
+      "description": "Strictly lift and ramp paths; dims all stairs in station map."
+    }
+  ],
+  "sensitivities": [
+    {
+      "id": "balanced",
+      "label": "Balanced",
+      "description": "Default thresholds (AT_RISK ≥ 35%, CRITICAL ≥ 70%)."
+    },
+    {
+      "id": "cautious",
+      "label": "Cautious",
+      "description": "Earlier alerts for night trains or tight fog schedules (AT_RISK ≥ 30%, CRITICAL ≥ 63%)."
+    }
+  ],
+  "trip_presets": [
+    {
+      "id": "ndls_fog_tight",
+      "label": "NDLS Night Transfer (22:50 → 23:25)",
+      "description": "Bhopal Shatabdi into Lucknow AC Superfast at New Delhi (PF 2 → PF 6).",
+      "train1_no": "12002",
+      "train1_name": "New Delhi Shatabdi (BPL–NDLS)",
+      "transfer_station": "NDLS",
+      "train2_no": "12430",
+      "train2_name": "Lucknow AC Superfast",
+      "destination_code": "LKO",
+      "sched_arr_1": "22:50",
+      "sched_dep_2": "23:25",
+      "from_pf": "2",
+      "to_pf": "6",
+      "alt_platform_change": "12",
+      "default_profile": "solo",
+      "default_sensitivity": "balanced",
+      "fog_level": "dense"
+    },
+    {
+      "id": "cnb_rajdhani_swap",
+      "label": "CNB Tight Rajdhani Swap (21:35 → 21:57)",
+      "description": "Howrah Rajdhani into Tejas Rajdhani at Kanpur Central (PF 2 → PF 6).",
+      "train1_no": "12302",
+      "train1_name": "Howrah Rajdhani Express",
+      "transfer_station": "CNB",
+      "train2_no": "12310",
+      "train2_name": "Tejas Rajdhani (NDLS–PNBE)",
+      "destination_code": "PNBE",
+      "sched_arr_1": "21:35",
+      "sched_dep_2": "21:57",
+      "from_pf": "2",
+      "to_pf": "6",
+      "alt_platform_change": "8",
+      "default_profile": "heavy_luggage",
+      "default_sensitivity": "balanced",
+      "fog_level": "dense"
+    },
+    {
+      "id": "pryj_overnight_fog",
+      "label": "PRYJ Overnight Fog Hub (23:10 → 23:45)",
+      "description": "Dibrugarh Rajdhani into Howrah Rajdhani at Prayagraj Jn (PF 4 → PF 2).",
+      "train1_no": "12424",
+      "train1_name": "Dibrugarh Rajdhani Express",
+      "transfer_station": "PRYJ",
+      "train2_no": "12302",
+      "train2_name": "Howrah Rajdhani Express",
+      "destination_code": "HWH",
+      "sched_arr_1": "23:10",
+      "sched_dep_2": "23:45",
+      "from_pf": "4",
+      "to_pf": "2",
+      "alt_platform_change": "9",
+      "default_profile": "lift_only",
+      "default_sensitivity": "cautious",
+      "fog_level": "dense"
+    }
+  ],
+  "demo_scenarios": [
+    {
+      "scenario_id": "dense_fog_dropout",
+      "title": "Dense Fog + 30-Min Signal Dropout",
+      "badge": "Uncertainty Widening"
+    },
+    {
+      "scenario_id": "noisy_flapping",
+      "title": "Noisy Flapping Signal (±6 min)",
+      "badge": "Proof of Silence"
+    },
+    {
+      "scenario_id": "false_alarm_recovery",
+      "title": "False Alarm Recovery",
+      "badge": "Hysteresis Restraint"
+    },
+    {
+      "scenario_id": "confirmed_miss",
+      "title": "Confirmed Miss + Ranked Backups",
+      "badge": "Graceful Recovery"
+    }
+  ]
+}

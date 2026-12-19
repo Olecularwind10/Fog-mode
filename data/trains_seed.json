@@ -1,0 +1,331 @@
+{
+  "schema_version": "1.0",
+  "note": "Curated slice of 22 Indian Railways trains across NDLS, CNB, and PRYJ winter-fog corridors with illustrative winter-fog delay aggregates (mean_delay_min, std_delay_min) for hackathon demo seeding.",
+  "stations_index": ["NDLS", "CNB", "PRYJ", "LKO", "BSB", "DDU", "PNBE", "HWH", "MMCT", "AGC", "BPL", "GKP", "ASR"],
+  "trains": [
+    {
+      "train_no": "12302",
+      "train_name": "Howrah Rajdhani Express",
+      "train_type": "Rajdhani",
+      "origin": "NDLS",
+      "destination": "HWH",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "16:50", "day_offset": 0, "platform": "12", "mean_delay_min": 4, "std_delay_min": 3.5 },
+        { "station_code": "CNB", "arr_time": "21:35", "dep_time": "21:40", "day_offset": 0, "platform": "2", "mean_delay_min": 14, "std_delay_min": 6.0 },
+        { "station_code": "PRYJ", "arr_time": "23:43", "dep_time": "23:45", "day_offset": 0, "platform": "2", "mean_delay_min": 18, "std_delay_min": 7.0 },
+        { "station_code": "DDU", "arr_time": "01:40", "dep_time": "01:50", "day_offset": 1, "platform": "4", "mean_delay_min": 22, "std_delay_min": 8.0 },
+        { "station_code": "HWH", "arr_time": "09:55", "dep_time": null, "day_offset": 1, "platform": "9", "mean_delay_min": 24, "std_delay_min": 9.0 }
+      ]
+    },
+    {
+      "train_no": "12301",
+      "train_name": "New Delhi Rajdhani Express",
+      "train_type": "Rajdhani",
+      "origin": "HWH",
+      "destination": "NDLS",
+      "stops": [
+        { "station_code": "HWH", "arr_time": null, "dep_time": "16:50", "day_offset": 0, "platform": "9", "mean_delay_min": 5, "std_delay_min": 4.0 },
+        { "station_code": "DDU", "arr_time": "00:50", "dep_time": "01:00", "day_offset": 1, "platform": "2", "mean_delay_min": 16, "std_delay_min": 6.5 },
+        { "station_code": "PRYJ", "arr_time": "02:45", "dep_time": "02:47", "day_offset": 1, "platform": "2", "mean_delay_min": 18, "std_delay_min": 6.0 },
+        { "station_code": "CNB", "arr_time": "04:50", "dep_time": "04:55", "day_offset": 1, "platform": "2", "mean_delay_min": 20, "std_delay_min": 7.0 },
+        { "station_code": "NDLS", "arr_time": "09:55", "dep_time": null, "day_offset": 1, "platform": "12", "mean_delay_min": 22, "std_delay_min": 7.5 }
+      ]
+    },
+    {
+      "train_no": "12424",
+      "train_name": "Dibrugarh Rajdhani Express",
+      "train_type": "Rajdhani",
+      "origin": "NDLS",
+      "destination": "PNBE",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "16:20", "day_offset": 0, "platform": "12", "mean_delay_min": 5, "std_delay_min": 3.5 },
+        { "station_code": "CNB", "arr_time": "21:05", "dep_time": "21:10", "day_offset": 0, "platform": "4", "mean_delay_min": 12, "std_delay_min": 5.5 },
+        { "station_code": "PRYJ", "arr_time": "23:10", "dep_time": "23:15", "day_offset": 0, "platform": "4", "mean_delay_min": 16, "std_delay_min": 6.0 },
+        { "station_code": "DDU", "arr_time": "01:25", "dep_time": "01:35", "day_offset": 1, "platform": "3", "mean_delay_min": 20, "std_delay_min": 7.0 },
+        { "station_code": "PNBE", "arr_time": "04:15", "dep_time": null, "day_offset": 1, "platform": "1", "mean_delay_min": 22, "std_delay_min": 8.0 }
+      ]
+    },
+    {
+      "train_no": "12004",
+      "train_name": "Lucknow Swarna Shatabdi",
+      "train_type": "Shatabdi",
+      "origin": "NDLS",
+      "destination": "LKO",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "06:10", "day_offset": 0, "platform": "2", "mean_delay_min": 4, "std_delay_min": 3.0 },
+        { "station_code": "CNB", "arr_time": "11:20", "dep_time": "11:25", "day_offset": 0, "platform": "6", "mean_delay_min": 11, "std_delay_min": 5.0 },
+        { "station_code": "LKO", "arr_time": "12:55", "dep_time": null, "day_offset": 0, "platform": "1", "mean_delay_min": 13, "std_delay_min": 5.5 }
+      ]
+    },
+    {
+      "train_no": "12003",
+      "train_name": "New Delhi Shatabdi Express",
+      "train_type": "Shatabdi",
+      "origin": "LKO",
+      "destination": "NDLS",
+      "stops": [
+        { "station_code": "LKO", "arr_time": null, "dep_time": "15:35", "day_offset": 0, "platform": "1", "mean_delay_min": 4, "std_delay_min": 3.0 },
+        { "station_code": "CNB", "arr_time": "16:55", "dep_time": "17:00", "day_offset": 0, "platform": "1", "mean_delay_min": 10, "std_delay_min": 5.0 },
+        { "station_code": "NDLS", "arr_time": "22:25", "dep_time": null, "day_offset": 0, "platform": "6", "mean_delay_min": 14, "std_delay_min": 6.0 }
+      ]
+    },
+    {
+      "train_no": "22436",
+      "train_name": "Vande Bharat Express (NDLS–BSB)",
+      "train_type": "Vande Bharat",
+      "origin": "NDLS",
+      "destination": "BSB",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "06:00", "day_offset": 0, "platform": "1", "mean_delay_min": 3, "std_delay_min": 2.5 },
+        { "station_code": "CNB", "arr_time": "10:08", "dep_time": "10:10", "day_offset": 0, "platform": "1", "mean_delay_min": 9, "std_delay_min": 4.5 },
+        { "station_code": "PRYJ", "arr_time": "12:08", "dep_time": "12:10", "day_offset": 0, "platform": "1", "mean_delay_min": 12, "std_delay_min": 5.0 },
+        { "station_code": "BSB", "arr_time": "14:00", "dep_time": null, "day_offset": 0, "platform": "1", "mean_delay_min": 14, "std_delay_min": 5.5 }
+      ]
+    },
+    {
+      "train_no": "12560",
+      "train_name": "Shiv Ganga Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "BSB",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "20:05", "day_offset": 0, "platform": "8", "mean_delay_min": 6, "std_delay_min": 4.0 },
+        { "station_code": "CNB", "arr_time": "01:05", "dep_time": "01:10", "day_offset": 1, "platform": "4", "mean_delay_min": 19, "std_delay_min": 7.5 },
+        { "station_code": "PRYJ", "arr_time": "03:45", "dep_time": "03:55", "day_offset": 1, "platform": "6", "mean_delay_min": 24, "std_delay_min": 8.0 },
+        { "station_code": "BSB", "arr_time": "06:10", "dep_time": null, "day_offset": 1, "platform": "4", "mean_delay_min": 28, "std_delay_min": 9.0 }
+      ]
+    },
+    {
+      "train_no": "12418",
+      "train_name": "Prayagraj Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "PRYJ",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "22:10", "day_offset": 0, "platform": "3", "mean_delay_min": 5, "std_delay_min": 3.5 },
+        { "station_code": "CNB", "arr_time": "03:45", "dep_time": "03:50", "day_offset": 1, "platform": "2", "mean_delay_min": 17, "std_delay_min": 7.0 },
+        { "station_code": "PRYJ", "arr_time": "07:00", "dep_time": null, "day_offset": 1, "platform": "2", "mean_delay_min": 21, "std_delay_min": 7.5 }
+      ]
+    },
+    {
+      "train_no": "12417",
+      "train_name": "Prayagraj Express (Up)",
+      "train_type": "Superfast",
+      "origin": "PRYJ",
+      "destination": "NDLS",
+      "stops": [
+        { "station_code": "PRYJ", "arr_time": null, "dep_time": "22:10", "day_offset": 0, "platform": "1", "mean_delay_min": 5, "std_delay_min": 3.0 },
+        { "station_code": "CNB", "arr_time": "00:25", "dep_time": "00:30", "day_offset": 1, "platform": "1", "mean_delay_min": 14, "std_delay_min": 6.0 },
+        { "station_code": "NDLS", "arr_time": "07:00", "dep_time": null, "day_offset": 1, "platform": "2", "mean_delay_min": 20, "std_delay_min": 6.5 }
+      ]
+    },
+    {
+      "train_no": "12951",
+      "train_name": "Mumbai Tejas Rajdhani",
+      "train_type": "Rajdhani",
+      "origin": "MMCT",
+      "destination": "NDLS",
+      "stops": [
+        { "station_code": "MMCT", "arr_time": null, "dep_time": "17:00", "day_offset": 0, "platform": "1", "mean_delay_min": 3, "std_delay_min": 2.5 },
+        { "station_code": "BPL", "arr_time": "03:00", "dep_time": "03:05", "day_offset": 1, "platform": "2", "mean_delay_min": 10, "std_delay_min": 5.0 },
+        { "station_code": "AGC", "arr_time": "06:15", "dep_time": "06:17", "day_offset": 1, "platform": "1", "mean_delay_min": 12, "std_delay_min": 5.5 },
+        { "station_code": "NDLS", "arr_time": "08:32", "dep_time": null, "day_offset": 1, "platform": "3", "mean_delay_min": 14, "std_delay_min": 6.0 }
+      ]
+    },
+    {
+      "train_no": "12002",
+      "train_name": "New Delhi Shatabdi (BPL–NDLS)",
+      "train_type": "Shatabdi",
+      "origin": "BPL",
+      "destination": "NDLS",
+      "stops": [
+        { "station_code": "BPL", "arr_time": null, "dep_time": "15:10", "day_offset": 0, "platform": "1", "mean_delay_min": 4, "std_delay_min": 3.0 },
+        { "station_code": "AGC", "arr_time": "20:20", "dep_time": "20:25", "day_offset": 0, "platform": "2", "mean_delay_min": 11, "std_delay_min": 5.0 },
+        { "station_code": "NDLS", "arr_time": "22:50", "dep_time": null, "day_offset": 0, "platform": "2", "mean_delay_min": 15, "std_delay_min": 6.0 }
+      ]
+    },
+    {
+      "train_no": "12556",
+      "train_name": "Gorakhdham Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "GKP",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "21:25", "day_offset": 0, "platform": "8", "mean_delay_min": 6, "std_delay_min": 4.0 },
+        { "station_code": "CNB", "arr_time": "03:05", "dep_time": "03:10", "day_offset": 1, "platform": "6", "mean_delay_min": 18, "std_delay_min": 7.5 },
+        { "station_code": "LKO", "arr_time": "04:45", "dep_time": "04:55", "day_offset": 1, "platform": "4", "mean_delay_min": 21, "std_delay_min": 8.0 },
+        { "station_code": "GKP", "arr_time": "09:45", "dep_time": null, "day_offset": 1, "platform": "2", "mean_delay_min": 26, "std_delay_min": 9.0 }
+      ]
+    },
+    {
+      "train_no": "14217",
+      "train_name": "Unchahar Express",
+      "train_type": "Express",
+      "origin": "PRYJ",
+      "destination": "NDLS",
+      "stops": [
+        { "station_code": "PRYJ", "arr_time": null, "dep_time": "14:00", "day_offset": 0, "platform": "4", "mean_delay_min": 8, "std_delay_min": 4.5 },
+        { "station_code": "CNB", "arr_time": "19:35", "dep_time": "19:40", "day_offset": 0, "platform": "6", "mean_delay_min": 19, "std_delay_min": 7.0 },
+        { "station_code": "NDLS", "arr_time": "04:00", "dep_time": null, "day_offset": 1, "platform": "8", "mean_delay_min": 28, "std_delay_min": 9.5 }
+      ]
+    },
+    {
+      "train_no": "12310",
+      "train_name": "Tejas Rajdhani (NDLS–PNBE)",
+      "train_type": "Rajdhani",
+      "origin": "NDLS",
+      "destination": "PNBE",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "17:10", "day_offset": 0, "platform": "12", "mean_delay_min": 4, "std_delay_min": 3.0 },
+        { "station_code": "CNB", "arr_time": "21:52", "dep_time": "21:57", "day_offset": 0, "platform": "6", "mean_delay_min": 13, "std_delay_min": 6.0 },
+        { "station_code": "PRYJ", "arr_time": "00:10", "dep_time": "00:15", "day_offset": 1, "platform": "4", "mean_delay_min": 17, "std_delay_min": 6.5 },
+        { "station_code": "DDU", "arr_time": "02:20", "dep_time": "02:30", "day_offset": 1, "platform": "2", "mean_delay_min": 21, "std_delay_min": 7.5 },
+        { "station_code": "PNBE", "arr_time": "05:05", "dep_time": null, "day_offset": 1, "platform": "1", "mean_delay_min": 24, "std_delay_min": 8.0 }
+      ]
+    },
+    {
+      "train_no": "12394",
+      "train_name": "Sampoorna Kranti Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "PNBE",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "17:30", "day_offset": 0, "platform": "8", "mean_delay_min": 5, "std_delay_min": 3.5 },
+        { "station_code": "CNB", "arr_time": "22:25", "dep_time": "22:30", "day_offset": 0, "platform": "8", "mean_delay_min": 15, "std_delay_min": 6.5 },
+        { "station_code": "PRYJ", "arr_time": "00:55", "dep_time": "01:00", "day_offset": 1, "platform": "6", "mean_delay_min": 20, "std_delay_min": 7.5 },
+        { "station_code": "DDU", "arr_time": "03:35", "dep_time": "03:45", "day_offset": 1, "platform": "3", "mean_delay_min": 25, "std_delay_min": 8.0 },
+        { "station_code": "PNBE", "arr_time": "06:35", "dep_time": null, "day_offset": 1, "platform": "2", "mean_delay_min": 29, "std_delay_min": 9.0 }
+      ]
+    },
+    {
+      "train_no": "12382",
+      "train_name": "Poorva Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "HWH",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "17:40", "day_offset": 0, "platform": "6", "mean_delay_min": 6, "std_delay_min": 4.0 },
+        { "station_code": "CNB", "arr_time": "22:50", "dep_time": "22:55", "day_offset": 0, "platform": "2", "mean_delay_min": 16, "std_delay_min": 7.0 },
+        { "station_code": "PRYJ", "arr_time": "01:30", "dep_time": "01:35", "day_offset": 1, "platform": "9", "mean_delay_min": 22, "std_delay_min": 8.0 },
+        { "station_code": "BSB", "arr_time": "04:15", "dep_time": "04:25", "day_offset": 1, "platform": "3", "mean_delay_min": 26, "std_delay_min": 8.5 },
+        { "station_code": "DDU", "arr_time": "05:05", "dep_time": "05:15", "day_offset": 1, "platform": "1", "mean_delay_min": 28, "std_delay_min": 9.0 },
+        { "station_code": "HWH", "arr_time": "16:55", "dep_time": null, "day_offset": 1, "platform": "8", "mean_delay_min": 34, "std_delay_min": 11.0 }
+      ]
+    },
+    {
+      "train_no": "12802",
+      "train_name": "Purushottam Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "HWH",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "22:40", "day_offset": 0, "platform": "6", "mean_delay_min": 6, "std_delay_min": 4.0 },
+        { "station_code": "CNB", "arr_time": "04:00", "dep_time": "04:05", "day_offset": 1, "platform": "6", "mean_delay_min": 20, "std_delay_min": 7.5 },
+        { "station_code": "PRYJ", "arr_time": "07:05", "dep_time": "07:10", "day_offset": 1, "platform": "6", "mean_delay_min": 24, "std_delay_min": 8.0 },
+        { "station_code": "DDU", "arr_time": "10:00", "dep_time": "10:10", "day_offset": 1, "platform": "2", "mean_delay_min": 28, "std_delay_min": 9.0 },
+        { "station_code": "HWH", "arr_time": "20:05", "dep_time": null, "day_offset": 1, "platform": "7", "mean_delay_min": 32, "std_delay_min": 10.0 }
+      ]
+    },
+    {
+      "train_no": "12274",
+      "train_name": "Howrah Duronto Express",
+      "train_type": "Duronto",
+      "origin": "NDLS",
+      "destination": "HWH",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "12:40", "day_offset": 0, "platform": "12", "mean_delay_min": 4, "std_delay_min": 3.0 },
+        { "station_code": "CNB", "arr_time": "17:40", "dep_time": "17:45", "day_offset": 0, "platform": "4", "mean_delay_min": 12, "std_delay_min": 5.5 },
+        { "station_code": "PRYJ", "arr_time": "19:50", "dep_time": "19:55", "day_offset": 0, "platform": "4", "mean_delay_min": 15, "std_delay_min": 6.0 },
+        { "station_code": "HWH", "arr_time": "06:15", "dep_time": null, "day_offset": 1, "platform": "8", "mean_delay_min": 20, "std_delay_min": 7.5 }
+      ]
+    },
+    {
+      "train_no": "12430",
+      "train_name": "Lucknow AC Superfast",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "LKO",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "23:25", "day_offset": 0, "platform": "6", "mean_delay_min": 5, "std_delay_min": 3.5 },
+        { "station_code": "CNB", "arr_time": "05:30", "dep_time": "05:35", "day_offset": 1, "platform": "4", "mean_delay_min": 16, "std_delay_min": 6.5 },
+        { "station_code": "LKO", "arr_time": "07:25", "dep_time": null, "day_offset": 1, "platform": "2", "mean_delay_min": 19, "std_delay_min": 7.0 }
+      ]
+    },
+    {
+      "train_no": "12226",
+      "train_name": "Kaifiyat Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "LKO",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "20:25", "day_offset": 0, "platform": "1", "mean_delay_min": 6, "std_delay_min": 4.0 },
+        { "station_code": "CNB", "arr_time": "02:35", "dep_time": "02:40", "day_offset": 1, "platform": "8", "mean_delay_min": 17, "std_delay_min": 7.0 },
+        { "station_code": "LKO", "arr_time": "04:30", "dep_time": null, "day_offset": 1, "platform": "3", "mean_delay_min": 21, "std_delay_min": 8.0 }
+      ]
+    },
+    {
+      "train_no": "12452",
+      "train_name": "Shram Shakti Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "CNB",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "23:55", "day_offset": 0, "platform": "2", "mean_delay_min": 5, "std_delay_min": 3.0 },
+        { "station_code": "CNB", "arr_time": "06:20", "dep_time": null, "day_offset": 1, "platform": "1", "mean_delay_min": 16, "std_delay_min": 6.0 }
+      ]
+    },
+    {
+      "train_no": "12582",
+      "train_name": "Banaras Superfast Express",
+      "train_type": "Superfast",
+      "origin": "NDLS",
+      "destination": "BSB",
+      "stops": [
+        { "station_code": "NDLS", "arr_time": null, "dep_time": "22:50", "day_offset": 0, "platform": "8", "mean_delay_min": 6, "std_delay_min": 4.0 },
+        { "station_code": "CNB", "arr_time": "04:30", "dep_time": "04:35", "day_offset": 1, "platform": "4", "mean_delay_min": 18, "std_delay_min": 7.0 },
+        { "station_code": "PRYJ", "arr_time": "07:40", "dep_time": "07:50", "day_offset": 1, "platform": "9", "mean_delay_min": 23, "std_delay_min": 8.0 },
+        { "station_code": "BSB", "arr_time": "10:15", "dep_time": null, "day_offset": 1, "platform": "2", "mean_delay_min": 27, "std_delay_min": 9.0 }
+      ]
+    }
+  ],
+  "delay_stats": {
+    "12302#CNB": { "mean_delay_min": 14, "std_delay_min": 6.0 },
+    "12302#PRYJ": { "mean_delay_min": 18, "std_delay_min": 7.0 },
+    "12301#PRYJ": { "mean_delay_min": 18, "std_delay_min": 6.0 },
+    "12301#CNB": { "mean_delay_min": 20, "std_delay_min": 7.0 },
+    "12301#NDLS": { "mean_delay_min": 22, "std_delay_min": 7.5 },
+    "12424#CNB": { "mean_delay_min": 12, "std_delay_min": 5.5 },
+    "12424#PRYJ": { "mean_delay_min": 16, "std_delay_min": 6.0 },
+    "12004#CNB": { "mean_delay_min": 11, "std_delay_min": 5.0 },
+    "12003#CNB": { "mean_delay_min": 10, "std_delay_min": 5.0 },
+    "12003#NDLS": { "mean_delay_min": 14, "std_delay_min": 6.0 },
+    "22436#CNB": { "mean_delay_min": 9, "std_delay_min": 4.5 },
+    "22436#PRYJ": { "mean_delay_min": 12, "std_delay_min": 5.0 },
+    "12560#CNB": { "mean_delay_min": 19, "std_delay_min": 7.5 },
+    "12560#PRYJ": { "mean_delay_min": 24, "std_delay_min": 8.0 },
+    "12418#CNB": { "mean_delay_min": 17, "std_delay_min": 7.0 },
+    "12418#PRYJ": { "mean_delay_min": 21, "std_delay_min": 7.5 },
+    "12417#CNB": { "mean_delay_min": 14, "std_delay_min": 6.0 },
+    "12417#NDLS": { "mean_delay_min": 20, "std_delay_min": 6.5 },
+    "12951#NDLS": { "mean_delay_min": 14, "std_delay_min": 6.0 },
+    "12002#NDLS": { "mean_delay_min": 15, "std_delay_min": 6.0 },
+    "12556#CNB": { "mean_delay_min": 18, "std_delay_min": 7.5 },
+    "14217#CNB": { "mean_delay_min": 19, "std_delay_min": 7.0 },
+    "14217#NDLS": { "mean_delay_min": 28, "std_delay_min": 9.5 },
+    "12310#CNB": { "mean_delay_min": 13, "std_delay_min": 6.0 },
+    "12310#PRYJ": { "mean_delay_min": 17, "std_delay_min": 6.5 },
+    "12394#CNB": { "mean_delay_min": 15, "std_delay_min": 6.5 },
+    "12394#PRYJ": { "mean_delay_min": 20, "std_delay_min": 7.5 },
+    "12382#CNB": { "mean_delay_min": 16, "std_delay_min": 7.0 },
+    "12382#PRYJ": { "mean_delay_min": 22, "std_delay_min": 8.0 },
+    "12802#CNB": { "mean_delay_min": 20, "std_delay_min": 7.5 },
+    "12802#PRYJ": { "mean_delay_min": 24, "std_delay_min": 8.0 },
+    "12274#CNB": { "mean_delay_min": 12, "std_delay_min": 5.5 },
+    "12274#PRYJ": { "mean_delay_min": 15, "std_delay_min": 6.0 },
+    "12430#CNB": { "mean_delay_min": 16, "std_delay_min": 6.5 },
+    "12226#CNB": { "mean_delay_min": 17, "std_delay_min": 7.0 },
+    "12452#CNB": { "mean_delay_min": 16, "std_delay_min": 6.0 },
+    "12582#CNB": { "mean_delay_min": 18, "std_delay_min": 7.0 },
+    "12582#PRYJ": { "mean_delay_min": 23, "std_delay_min": 8.0 }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0",
+  "is_illustrative": true,
+  "note": "Illustrative schematic junction graphs for Fog Mode demo (not exact architectural scale). Coordinates fit a 920x420 SVG viewBox.",
+  "stations": [
+    {
+      "station_code": "NDLS",
+      "station_name": "New Delhi Junction",
+      "city": "New Delhi",
+      "zone": "NR",
+      "state": "Delhi",
+      "is_illustrative": true,
+      "schematic_note": "Illustrative schematic layout of key NDLS demo platforms (not exact architectural scale).",
+      "default_from_pf": "2",
+      "default_to_pf": "6",
+      "svg_viewbox": { "width": 920, "height": 420 },
+      "platforms": ["1", "2", "3", "6", "8", "12"],
+      "nodes": [
+        { "id": "PF1", "label": "PF 1", "type": "platform", "platform": "1", "step_free": true, "x": 320, "y": 60 },
+        { "id": "PF2", "label": "PF 2", "type": "platform", "platform": "2", "step_free": true, "x": 320, "y": 122 },
+        { "id": "PF3", "label": "PF 3", "type": "platform", "platform": "3", "step_free": true, "x": 320, "y": 184 },
+        { "id": "PF6", "label": "PF 6", "type": "platform", "platform": "6", "step_free": true, "x": 320, "y": 246 },
+        { "id": "PF8", "label": "PF 8", "type": "platform", "platform": "8", "step_free": true, "x": 320, "y": 308 },
+        { "id": "PF12", "label": "PF 12", "type": "platform", "platform": "12", "step_free": true, "x": 320, "y": 370 },
+
+        { "id": "LF_S_1", "label": "South Lift PF 1", "type": "lift", "platform": "1", "step_free": true, "x": 160, "y": 60 },
+        { "id": "LF_S_2", "label": "South Lift PF 2", "type": "lift", "platform": "2", "step_free": true, "x": 160, "y": 122 },
+        { "id": "LF_S_3", "label": "South Lift PF 3", "type": "lift", "platform": "3", "step_free": true, "x": 160, "y": 184 },
+        { "id": "LF_S_6", "label": "South Lift PF 6", "type": "lift", "platform": "6", "step_free": true, "x": 160, "y": 246 },
+        { "id": "LF_S_8", "label": "South Lift PF 8", "type": "lift", "platform": "8", "step_free": true, "x": 160, "y": 308 },
+        { "id": "LF_S_12", "label": "South Lift PF 12", "type": "lift", "platform": "12", "step_free": true, "x": 160, "y": 370 },
+
+        { "id": "ST_C_1", "label": "Central Stairs PF 1", "type": "stairs", "platform": "1", "step_free": false, "x": 490, "y": 60 },
+        { "id": "ST_C_2", "label": "Central Stairs PF 2", "type": "stairs", "platform": "2", "step_free": false, "x": 490, "y": 122 },
+        { "id": "ST_C_3", "label": "Central Stairs PF 3", "type": "stairs", "platform": "3", "step_free": false, "x": 490, "y": 184 },
+        { "id": "ST_C_6", "label": "Central Stairs PF 6", "type": "stairs", "platform": "6", "step_free": false, "x": 490, "y": 246 },
+        { "id": "ST_C_8", "label": "Central Stairs PF 8", "type": "stairs", "platform": "8", "step_free": false, "x": 490, "y": 308 },
+        { "id": "ST_C_12", "label": "Central Stairs PF 12", "type": "stairs", "platform": "12", "step_free": false, "x": 490, "y": 370 },
+
+        { "id": "ESC_N_1", "label": "North Escalator PF 1", "type": "escalator", "platform": "1", "step_free": true, "x": 740, "y": 60 },
+        { "id": "ESC_N_6", "label": "North Escalator PF 6", "type": "escalator", "platform": "6", "step_free": true, "x": 740, "y": 246 },
+        { "id": "ESC_N_12", "label": "North Ramp PF 12", "type": "ramp", "platform": "12", "step_free": true, "x": 740, "y": 370 }
+      ],
+      "edges": [
+        { "id": "E_NDLS_PW_S1", "source": "PF1", "target": "LF_S_1", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_S2", "source": "PF2", "target": "LF_S_2", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_S3", "source": "PF3", "target": "LF_S_3", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_S6", "source": "PF6", "target": "LF_S_6", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_S8", "source": "PF8", "target": "LF_S_8", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_S12", "source": "PF12", "target": "LF_S_12", "walk_min": 0.9, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+
+        { "id": "E_NDLS_PW_C1", "source": "PF1", "target": "ST_C_1", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_C2", "source": "PF2", "target": "ST_C_2", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_C3", "source": "PF3", "target": "ST_C_3", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_C6", "source": "PF6", "target": "ST_C_6", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_C8", "source": "PF8", "target": "ST_C_8", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_C12", "source": "PF12", "target": "ST_C_12", "walk_min": 0.6, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+
+        { "id": "E_NDLS_PW_N1", "source": "ST_C_1", "target": "ESC_N_1", "walk_min": 1.0, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_N6", "source": "ST_C_6", "target": "ESC_N_6", "walk_min": 1.0, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_NDLS_PW_N12", "source": "ST_C_12", "target": "ESC_N_12", "walk_min": 1.1, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+
+        { "id": "E_NDLS_ST_1_2", "source": "ST_C_1", "target": "ST_C_2", "walk_min": 1.5, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_NDLS_ST_2_3", "source": "ST_C_2", "target": "ST_C_3", "walk_min": 1.6, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_NDLS_ST_3_6", "source": "ST_C_3", "target": "ST_C_6", "walk_min": 1.9, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_NDLS_ST_6_8", "source": "ST_C_6", "target": "ST_C_8", "walk_min": 1.8, "step_free": false, "crowd_factor": 1.30, "kind": "stairs" },
+        { "id": "E_NDLS_ST_8_12", "source": "ST_C_8", "target": "ST_C_12", "walk_min": 2.2, "step_free": false, "crowd_factor": 1.30, "kind": "stairs" },
+
+        { "id": "E_NDLS_LF_1_2", "source": "LF_S_1", "target": "LF_S_2", "walk_min": 2.3, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_NDLS_LF_2_3", "source": "LF_S_2", "target": "LF_S_3", "walk_min": 2.4, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_NDLS_LF_3_6", "source": "LF_S_3", "target": "LF_S_6", "walk_min": 2.8, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_NDLS_LF_6_8", "source": "LF_S_6", "target": "LF_S_8", "walk_min": 2.5, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_NDLS_LF_8_12", "source": "LF_S_8", "target": "LF_S_12", "walk_min": 3.0, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+
+        { "id": "E_NDLS_ESC_1_6", "source": "ESC_N_1", "target": "ESC_N_6", "walk_min": 5.4, "step_free": true, "crowd_factor": 1.10, "kind": "escalator" },
+        { "id": "E_NDLS_ESC_6_12", "source": "ESC_N_6", "target": "ESC_N_12", "walk_min": 4.2, "step_free": true, "crowd_factor": 1.08, "kind": "ramp" }
+      ]
+    },
+    {
+      "station_code": "CNB",
+      "station_name": "Kanpur Central",
+      "city": "Kanpur",
+      "zone": "NCR",
+      "state": "Uttar Pradesh",
+      "is_illustrative": true,
+      "schematic_note": "Illustrative schematic layout of key CNB demo platforms (not exact architectural scale).",
+      "default_from_pf": "2",
+      "default_to_pf": "6",
+      "svg_viewbox": { "width": 920, "height": 420 },
+      "platforms": ["1", "2", "4", "6", "8"],
+      "nodes": [
+        { "id": "PF1", "label": "PF 1", "type": "platform", "platform": "1", "step_free": true, "x": 340, "y": 72 },
+        { "id": "PF2", "label": "PF 2", "type": "platform", "platform": "2", "step_free": true, "x": 340, "y": 144 },
+        { "id": "PF4", "label": "PF 4", "type": "platform", "platform": "4", "step_free": true, "x": 340, "y": 216 },
+        { "id": "PF6", "label": "PF 6", "type": "platform", "platform": "6", "step_free": true, "x": 340, "y": 288 },
+        { "id": "PF8", "label": "PF 8", "type": "platform", "platform": "8", "step_free": true, "x": 340, "y": 360 },
+
+        { "id": "LF_E_1", "label": "East Lift PF 1", "type": "lift", "platform": "1", "step_free": true, "x": 180, "y": 72 },
+        { "id": "LF_E_2", "label": "East Lift PF 2", "type": "lift", "platform": "2", "step_free": true, "x": 180, "y": 144 },
+        { "id": "LF_E_4", "label": "East Lift PF 4", "type": "lift", "platform": "4", "step_free": true, "x": 180, "y": 216 },
+        { "id": "LF_E_6", "label": "East Lift PF 6", "type": "lift", "platform": "6", "step_free": true, "x": 180, "y": 288 },
+        { "id": "LF_E_8", "label": "East Lift PF 8", "type": "lift", "platform": "8", "step_free": true, "x": 180, "y": 360 },
+
+        { "id": "ST_C_1", "label": "Central Stairs PF 1", "type": "stairs", "platform": "1", "step_free": false, "x": 520, "y": 72 },
+        { "id": "ST_C_2", "label": "Central Stairs PF 2", "type": "stairs", "platform": "2", "step_free": false, "x": 520, "y": 144 },
+        { "id": "ST_C_4", "label": "Central Stairs PF 4", "type": "stairs", "platform": "4", "step_free": false, "x": 520, "y": 216 },
+        { "id": "ST_C_6", "label": "Central Stairs PF 6", "type": "stairs", "platform": "6", "step_free": false, "x": 520, "y": 288 },
+        { "id": "ST_C_8", "label": "Central Stairs PF 8", "type": "stairs", "platform": "8", "step_free": false, "x": 520, "y": 360 },
+
+        { "id": "FOB_W_1", "label": "Cantt Side Ramp PF 1", "type": "ramp", "platform": "1", "step_free": true, "x": 740, "y": 72 },
+        { "id": "FOB_W_8", "label": "Cantt Side Ramp PF 8", "type": "ramp", "platform": "8", "step_free": true, "x": 740, "y": 360 }
+      ],
+      "edges": [
+        { "id": "E_CNB_PW_E1", "source": "PF1", "target": "LF_E_1", "walk_min": 0.7, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_E2", "source": "PF2", "target": "LF_E_2", "walk_min": 0.7, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_E4", "source": "PF4", "target": "LF_E_4", "walk_min": 0.7, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_E6", "source": "PF6", "target": "LF_E_6", "walk_min": 0.7, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_E8", "source": "PF8", "target": "LF_E_8", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+
+        { "id": "E_CNB_PW_C1", "source": "PF1", "target": "ST_C_1", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_C2", "source": "PF2", "target": "ST_C_2", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_C4", "source": "PF4", "target": "ST_C_4", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_C6", "source": "PF6", "target": "ST_C_6", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_C8", "source": "PF8", "target": "ST_C_8", "walk_min": 0.6, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+
+        { "id": "E_CNB_PW_W1", "source": "ST_C_1", "target": "FOB_W_1", "walk_min": 1.0, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_CNB_PW_W8", "source": "ST_C_8", "target": "FOB_W_8", "walk_min": 1.0, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+
+        { "id": "E_CNB_ST_1_2", "source": "ST_C_1", "target": "ST_C_2", "walk_min": 1.4, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_CNB_ST_2_4", "source": "ST_C_2", "target": "ST_C_4", "walk_min": 1.7, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_CNB_ST_4_6", "source": "ST_C_4", "target": "ST_C_6", "walk_min": 1.8, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_CNB_ST_6_8", "source": "ST_C_6", "target": "ST_C_8", "walk_min": 1.9, "step_free": false, "crowd_factor": 1.30, "kind": "stairs" },
+
+        { "id": "E_CNB_LF_1_2", "source": "LF_E_1", "target": "LF_E_2", "walk_min": 2.2, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_CNB_LF_2_4", "source": "LF_E_2", "target": "LF_E_4", "walk_min": 2.5, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_CNB_LF_4_6", "source": "LF_E_4", "target": "LF_E_6", "walk_min": 2.6, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_CNB_LF_6_8", "source": "LF_E_6", "target": "LF_E_8", "walk_min": 2.8, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+
+        { "id": "E_CNB_RAMP_1_8", "source": "FOB_W_1", "target": "FOB_W_8", "walk_min": 8.5, "step_free": true, "crowd_factor": 1.05, "kind": "ramp" }
+      ]
+    },
+    {
+      "station_code": "PRYJ",
+      "station_name": "Prayagraj Junction",
+      "city": "Prayagraj",
+      "zone": "NCR",
+      "state": "Uttar Pradesh",
+      "is_illustrative": true,
+      "schematic_note": "Illustrative schematic layout of key PRYJ demo platforms (not exact architectural scale).",
+      "default_from_pf": "2",
+      "default_to_pf": "6",
+      "svg_viewbox": { "width": 920, "height": 420 },
+      "platforms": ["1", "2", "4", "6", "9"],
+      "nodes": [
+        { "id": "PF1", "label": "PF 1", "type": "platform", "platform": "1", "step_free": true, "x": 340, "y": 72 },
+        { "id": "PF2", "label": "PF 2", "type": "platform", "platform": "2", "step_free": true, "x": 340, "y": 144 },
+        { "id": "PF4", "label": "PF 4", "type": "platform", "platform": "4", "step_free": true, "x": 340, "y": 216 },
+        { "id": "PF6", "label": "PF 6", "type": "platform", "platform": "6", "step_free": true, "x": 340, "y": 288 },
+        { "id": "PF9", "label": "PF 9", "type": "platform", "platform": "9", "step_free": true, "x": 340, "y": 360 },
+
+        { "id": "LF_N_1", "label": "City-Side Lift PF 1", "type": "lift", "platform": "1", "step_free": true, "x": 180, "y": 72 },
+        { "id": "LF_N_2", "label": "City-Side Lift PF 2", "type": "lift", "platform": "2", "step_free": true, "x": 180, "y": 144 },
+        { "id": "LF_N_4", "label": "City-Side Lift PF 4", "type": "lift", "platform": "4", "step_free": true, "x": 180, "y": 216 },
+        { "id": "LF_N_6", "label": "City-Side Lift PF 6", "type": "lift", "platform": "6", "step_free": true, "x": 180, "y": 288 },
+        { "id": "LF_N_9", "label": "City-Side Lift PF 9", "type": "lift", "platform": "9", "step_free": true, "x": 180, "y": 360 },
+
+        { "id": "ST_C_1", "label": "Old FOB Stairs PF 1", "type": "stairs", "platform": "1", "step_free": false, "x": 520, "y": 72 },
+        { "id": "ST_C_2", "label": "Old FOB Stairs PF 2", "type": "stairs", "platform": "2", "step_free": false, "x": 520, "y": 144 },
+        { "id": "ST_C_4", "label": "Old FOB Stairs PF 4", "type": "stairs", "platform": "4", "step_free": false, "x": 520, "y": 216 },
+        { "id": "ST_C_6", "label": "Old FOB Stairs PF 6", "type": "stairs", "platform": "6", "step_free": false, "x": 520, "y": 288 },
+        { "id": "ST_C_9", "label": "Old FOB Stairs PF 9", "type": "stairs", "platform": "9", "step_free": false, "x": 520, "y": 360 },
+
+        { "id": "ESC_C_1", "label": "Civil Lines Esc PF 1", "type": "escalator", "platform": "1", "step_free": true, "x": 740, "y": 72 },
+        { "id": "ESC_C_9", "label": "Civil Lines Esc PF 9", "type": "escalator", "platform": "9", "step_free": true, "x": 740, "y": 360 }
+      ],
+      "edges": [
+        { "id": "E_PRYJ_PW_N1", "source": "PF1", "target": "LF_N_1", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_N2", "source": "PF2", "target": "LF_N_2", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_N4", "source": "PF4", "target": "LF_N_4", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_N6", "source": "PF6", "target": "LF_N_6", "walk_min": 0.8, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_N9", "source": "PF9", "target": "LF_N_9", "walk_min": 0.9, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+
+        { "id": "E_PRYJ_PW_C1", "source": "PF1", "target": "ST_C_1", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_C2", "source": "PF2", "target": "ST_C_2", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_C4", "source": "PF4", "target": "ST_C_4", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_C6", "source": "PF6", "target": "ST_C_6", "walk_min": 0.5, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_C9", "source": "PF9", "target": "ST_C_9", "walk_min": 0.6, "step_free": true, "crowd_factor": 1.15, "kind": "platform_walk" },
+
+        { "id": "E_PRYJ_PW_E1", "source": "ST_C_1", "target": "ESC_C_1", "walk_min": 0.9, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+        { "id": "E_PRYJ_PW_E9", "source": "ST_C_9", "target": "ESC_C_9", "walk_min": 0.9, "step_free": true, "crowd_factor": 1.05, "kind": "platform_walk" },
+
+        { "id": "E_PRYJ_ST_1_2", "source": "ST_C_1", "target": "ST_C_2", "walk_min": 1.5, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_PRYJ_ST_2_4", "source": "ST_C_2", "target": "ST_C_4", "walk_min": 1.6, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_PRYJ_ST_4_6", "source": "ST_C_4", "target": "ST_C_6", "walk_min": 1.8, "step_free": false, "crowd_factor": 1.35, "kind": "stairs" },
+        { "id": "E_PRYJ_ST_6_9", "source": "ST_C_6", "target": "ST_C_9", "walk_min": 2.3, "step_free": false, "crowd_factor": 1.30, "kind": "stairs" },
+
+        { "id": "E_PRYJ_LF_1_2", "source": "LF_N_1", "target": "LF_N_2", "walk_min": 2.2, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_PRYJ_LF_2_4", "source": "LF_N_2", "target": "LF_N_4", "walk_min": 2.5, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_PRYJ_LF_4_6", "source": "LF_N_4", "target": "LF_N_6", "walk_min": 2.7, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+        { "id": "E_PRYJ_LF_6_9", "source": "LF_N_6", "target": "LF_N_9", "walk_min": 3.2, "step_free": true, "crowd_factor": 1.05, "kind": "lift" },
+
+        { "id": "E_PRYJ_ESC_1_9", "source": "ESC_C_1", "target": "ESC_C_9", "walk_min": 8.0, "step_free": true, "crowd_factor": 1.08, "kind": "escalator" }
+      ]
+    }
+  ]
+}
