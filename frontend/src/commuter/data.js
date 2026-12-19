@@ -11,7 +11,7 @@ const trains=[
 ];
 // Illustrative schedules for the local demo.
 export const stations=[
-  {code:'DAD',name:'Dadar',trains},
+  {code:'DR',name:'Dadar Ctrl',trains},
   {code:'CSMT',name:'Mumbai CSMT',trains},
   {code:'TNA',name:'Thane',trains}
 ];

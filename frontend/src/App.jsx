@@ -5,6 +5,7 @@ import {createTrip, getTrip, isLive} from './api';
 import {TripForm, AlertSettings} from './commuter/Forms';
 import {StatusCard, ProfilePicker, JourneySummary} from './commuter/Cards';
 import {stations} from './commuter/data';
+import {istDate} from './replay/lokoApi';
 import './style.css';
 import './theme.css';
 
@@ -22,19 +23,58 @@ function App() {
   },[theme]);
   const [section,setSection]=useState('overview');
   const [settings,setSettings]=useState(()=>({
-    station:'DAD', first:'12124', second:'11007',
-    date:new Date().toISOString().slice(0,10), profile:'light', familiar:true,
+    station:'DR', first:'12124', second:'11007',
+    date:istDate(), profile:'light', familiar:true,
     email:'', telegram:'', telegramOn:false, sensitivity:'balanced'
   }));
   const [trip,setTrip]=useState(null);
+  const [remoteHub,setRemoteHub]=useState(null);
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [now,setNow]=useState(Date.now());
-  const hub=stations.find(s=>s.code===settings.station);
-  const first=hub.trains.find(t=>t.no===settings.first);
-  const second=hub.trains.find(t=>t.no===settings.second);
-  const valid=Boolean(first && second && first.no!==second.no && second.time>first.time);
+  const hub=(remoteHub?.code===settings.station?remoteHub:null)||stations.find(s=>s.code===settings.station);
+  const first=hub?.trains.find(t=>t.no===settings.first);
+  const second=hub?.trains.find(t=>t.no===settings.second);
+  const arrivalMinute=train=>{
+    const time=train?.arr_time||train?.time;
+    if(!time || !/^\d{1,2}:\d{2}$/.test(time))return null;
+    const [hour,minute]=time.split(':').map(Number);
+    return hour*60+minute;
+  };
+  const departureMinute=train=>{
+    const time=train?.dep_time||train?.time;
+    if(!time || !/^\d{1,2}:\d{2}$/.test(time))return null;
+    const [hour,minute]=time.split(':').map(Number);
+    return hour*60+minute;
+  };
+  const firstArrival=arrivalMinute(first);
+  const secondDeparture=departureMinute(second);
+  const transferGap=firstArrival===null||secondDeparture===null?null:
+    (secondDeparture>firstArrival?secondDeparture-firstArrival:secondDeparture+1440-firstArrival);
+  const valid=Boolean(first && second && first.no!==second.no && transferGap>=15 && transferGap<=720);
   const update=patch=>setSettings(s=>({...s,...patch}));
+  const selectStation=station=>{
+    setRemoteHub({...station,trains:[]});
+    update({station:station.code,first:'',second:''});
+  };
+  const requestLiveSchedule=()=>{
+    if(!hub)return;
+    setRemoteHub(current=>current?.code===settings.station&&current.remote
+      ?current
+      :{code:settings.station,name:hub.name,remote:true,trains:[]});
+  };
+  const loadStationSchedule=station=>{
+    setRemoteHub(station);
+    const arrivals=station.trains.filter(train=>arrivalMinute(train)!==null);
+    const departures=station.trains.filter(train=>departureMinute(train)!==null);
+    const pair=arrivals.flatMap(arrival=>departures
+      .filter(departure=>departure.no!==arrival.no)
+      .map(departure=>({arrival,departure,arrive:arrivalMinute(arrival),depart:departureMinute(departure)})))
+      .map(item=>({...item,gap:item.depart>item.arrive?item.depart-item.arrive:item.depart+1440-item.arrive}))
+      .filter(item=>item.gap>=15 && item.gap<=240)
+      .sort((a,b)=>a.arrive-b.arrive || a.gap-b.gap)[0];
+    if(pair) update({first:pair.arrival.no,second:pair.departure.no});
+  };
   const navigate=id=>{setSection(id);setError('');window.scrollTo(0,0)};
 
   useEffect(()=>{
@@ -55,7 +95,7 @@ function App() {
 
   async function save(e) {
     e.preventDefault();
-    if (!valid) {setError('Train 2 must depart after Train 1 at the same station.');return}
+    if (!valid) {setError('Train 2 must depart 15 minutes to 12 hours after Train 1 at the same station.');return}
     setBusy(true);setError('');
     try {
       const result=await createTrip(settings,first,second);
@@ -93,7 +133,9 @@ function App() {
           </div>
           <button className="secondary alert-link" onClick={()=>navigate('alerts')}><Bell size={16}/> Alert settings</button>
         </>}
-        {section==='setup' && <TripForm {...{settings,update,hub,first,second,valid,save,busy}}/>}
+        {section==='setup' && <TripForm {...{settings,update,hub,first,second,valid,save,busy}}
+          onStationSelect={selectStation} onScheduleLoaded={loadStationSchedule}
+          onRequestLiveSchedule={requestLiveSchedule}/>}
         {section==='alerts' && <AlertSettings {...{settings,update,valid,save,busy}}/>}
         {error && <div className="error" role="alert">{error}</div>}
         <footer>Fog Mode · Commuter workspace</footer>
