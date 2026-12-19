@@ -1,5 +1,13 @@
 # Fog-mode
 
+## Current frontend scope
+
+The commuter frontend lives in `frontend/src/commuter/` with shared entry and API files in `frontend/src/App.jsx` and `frontend/src/api.js`. The Replay Lab belongs in `frontend/src/replay/`.
+
+The frontend uses navy `#112A46`, light blue `#ACC8E5`, black and white. The station map and platform-change simulation have been removed from the frontend. The original team blueprint below remains available for backend and project planning context.
+
+See [FRONTEND.md](./FRONTEND.md) for setup and hosting instructions.
+
 Here is the **final, locked feature blueprint** for **Fog Mode**—no extra feature creep—organized into six clear modules, followed by a clean **4-person split** and a 24-hour sprint plan tailored to the **Sunday, December 20, 2026 midnight IST** submission cutoff (about 25 hours left from right now).
 
 ---

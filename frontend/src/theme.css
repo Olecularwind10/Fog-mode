@@ -1,0 +1,120 @@
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #b6cadd;
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: white;
+  color: #112a46;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.theme-toggle:hover {
+  background: #dce9f6;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: #0b1624;
+  color: #f1f6fc;
+  --muted: #b2c5d9;
+  --line: #344e69;
+}
+
+[data-theme="dark"] .sidebar,
+[data-theme="dark"] .mobile-nav {
+  background: #0d2035;
+}
+
+[data-theme="dark"] .topbar,
+[data-theme="dark"] .panel {
+  background: #112a46;
+}
+
+[data-theme="dark"] .panel {
+  box-shadow: 0 5px 18px #0003;
+}
+
+[data-theme="dark"] .crumb b,
+[data-theme="dark"] .metric-row b,
+[data-theme="dark"] .fields label,
+[data-theme="dark"] .risk-value {
+  color: #f1f6fc;
+}
+
+[data-theme="dark"] .eyebrow,
+[data-theme="dark"] .risk-label,
+[data-theme="dark"] .metric-row {
+  color: #acc8e5;
+}
+
+[data-theme="dark"] .journey-strip {
+  background: #173652;
+}
+
+[data-theme="dark"] .panel-icon,
+[data-theme="dark"] .mode,
+[data-theme="dark"] .state-pill,
+[data-theme="dark"] .risk-label span,
+[data-theme="dark"] .next-check,
+[data-theme="dark"] .change-note,
+[data-theme="dark"] .form-note,
+[data-theme="dark"] .seg {
+  background: #203e5b;
+  color: #d4e6f8;
+}
+
+[data-theme="dark"] .theme-toggle,
+[data-theme="dark"] .chip,
+[data-theme="dark"] .seg button,
+[data-theme="dark"] .secondary,
+[data-theme="dark"] .fields input,
+[data-theme="dark"] .fields select {
+  background: #162f49;
+  color: #e5f0fc;
+  border-color: #496581;
+}
+
+[data-theme="dark"] .theme-toggle:hover,
+[data-theme="dark"] .chip:hover,
+[data-theme="dark"] .secondary:hover,
+[data-theme="dark"] .seg button:hover {
+  background: #294b6d;
+}
+
+[data-theme="dark"] .chip.active,
+[data-theme="dark"] .seg button.active,
+[data-theme="dark"] .primary,
+[data-theme="dark"] .risk-track div {
+  background: #acc8e5;
+  color: #112a46;
+  border-color: #acc8e5;
+}
+
+[data-theme="dark"] .risk-track {
+  background: #304c68;
+}
+
+[data-theme="dark"] .error {
+  color: #ffb5ab;
+}
+
+@media (max-width: 520px) {
+  .theme-toggle span { display: none; }
+  .header-actions { gap: 6px; }
+  .theme-toggle { padding: 7px; }
+  .topbar .mode { padding: 6px 8px; font-size: 10px; }
+}
