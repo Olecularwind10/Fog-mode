@@ -1,0 +1,320 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fog Mode uncertainty-aware train connection guardian
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Default: ""
+  RailRadarApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+  TelegramBotToken:
+    Type: String
+    NoEcho: true
+    Default: ""
+  DefaultTelegramChatId:
+    Type: String
+    Default: ""
+  TransitMode:
+    Type: String
+    Default: "sim"
+
+Conditions:
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+    Timeout: 15
+    MemorySize: 256
+    CodeUri: dist_lambda/
+    Environment:
+      Variables:
+        TRIPS_TABLE: !Ref TripsTable
+        TRIP_EVENTS_TABLE: !Ref TripEventsTable
+        STATION_GRAPHS_TABLE: !Ref StationGraphsTable
+        TRAINS_CACHE_TABLE: !Ref TrainsCacheTable
+        ALERTS_TOPIC_ARN: !Ref FogModeAlertsTopic
+        EVALUATE_LAMBDA_ARN: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-evaluate-trip"
+        SCHEDULER_ROLE_ARN: !GetAtt SchedulerInvokeRole.Arn
+        RAILRADAR_API_KEY: !Ref RailRadarApiKey
+        TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+        DEFAULT_TELEGRAM_CHAT_ID: !Ref DefaultTelegramChatId
+        TRANSIT_MODE: !Ref TransitMode
+
+Resources:
+  TripsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trip_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trip_id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  TripEventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trip_id
+          AttributeType: S
+        - AttributeName: event_ts
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trip_id
+          KeyType: HASH
+        - AttributeName: event_ts
+          KeyType: RANGE
+
+  StationGraphsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: station_code
+          AttributeType: S
+      KeySchema:
+        - AttributeName: station_code
+          KeyType: HASH
+
+  TrainsCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: cache_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: cache_key
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  FogModeAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-alerts"
+
+  AlertEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlertEmail
+    Properties:
+      TopicArn: !Ref FogModeAlertsTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  SchedulerInvokeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeEvaluateTrip
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-evaluate-trip"
+
+  FogModeHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # Tighten AllowOrigins to the exact Amplify Hosting URL after frontend deployment.
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  RegisterTripFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.register_trip.lambda_handler
+      Events:
+        RegisterTrip:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: POST
+            Path: /trips
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TripsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TripEventsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref StationGraphsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref TrainsCacheTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt FogModeAlertsTopic.TopicName
+        - Statement:
+            Effect: Allow
+            Action:
+              - sns:Subscribe
+            Resource: !Ref FogModeAlertsTopic
+        - Statement:
+            Effect: Allow
+            Action:
+              - scheduler:CreateSchedule
+              - scheduler:UpdateSchedule
+              - scheduler:DeleteSchedule
+              - scheduler:GetSchedule
+            Resource: !Sub "arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/fogmode-*"
+        - Statement:
+            Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt SchedulerInvokeRole.Arn
+            Condition:
+              StringEquals:
+                iam:PassedToService: scheduler.amazonaws.com
+
+  EvaluateTripFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-evaluate-trip"
+      Handler: handlers.evaluate_trip.lambda_handler
+      Events:
+        EvaluateTrip:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: POST
+            Path: /trips/{trip_id}/tick
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TripsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TripEventsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainsCacheTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref StationGraphsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt FogModeAlertsTopic.TopicName
+        - Statement:
+            Effect: Allow
+            Action:
+              - scheduler:CreateSchedule
+              - scheduler:UpdateSchedule
+              - scheduler:DeleteSchedule
+              - scheduler:GetSchedule
+            Resource: !Sub "arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/fogmode-*"
+        - Statement:
+            Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt SchedulerInvokeRole.Arn
+            Condition:
+              StringEquals:
+                iam:PassedToService: scheduler.amazonaws.com
+
+  ReadApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.read_api.lambda_handler
+      Events:
+        GetTrip:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: GET
+            Path: /trips/{trip_id}
+        GetStationMap:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: GET
+            Path: /stations/{station_code}/map
+        GetFallbacks:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: GET
+            Path: /fallbacks
+        GetStations:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: GET
+            Path: /stations
+        GetScenarios:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: GET
+            Path: /scenarios
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref TripsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref TripEventsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref StationGraphsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainsCacheTable
+
+  ReplayRunFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.replay_run.lambda_handler
+      Events:
+        ReplayRun:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Method: POST
+            Path: /replay/run
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref StationGraphsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainsCacheTable
+
+  TelegramNotifierFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.telegram_notifier.lambda_handler
+      Events:
+        AlertsTopic:
+          Type: SNS
+          Properties:
+            Topic: !Ref FogModeAlertsTopic
+
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub "https://${FogModeHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  AlertsTopicArn:
+    Value: !Ref FogModeAlertsTopic
+  TripsTableName:
+    Value: !Ref TripsTable
+  TripEventsTableName:
+    Value: !Ref TripEventsTable
+  StationGraphsTableName:
+    Value: !Ref StationGraphsTable
+  TrainsCacheTableName:
+    Value: !Ref TrainsCacheTable
+  EvaluateTripFunctionName:
+    Value: !Ref EvaluateTripFunction
+  SchedulerRoleArn:
+    Value: !GetAtt SchedulerInvokeRole.Arn

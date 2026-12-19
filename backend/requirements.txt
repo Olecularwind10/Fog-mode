@@ -1,0 +1,1 @@
+# Lambda Python 3.12 provides boto3; runtime code uses the standard library only.
