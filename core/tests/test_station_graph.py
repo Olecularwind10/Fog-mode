@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from core.station_graph import compute_route, load_stations, normalize_profile
 
@@ -6,10 +7,11 @@ from core.station_graph import compute_route, load_stations, normalize_profile
 class TestStationGraph(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.stations = load_stations()
+        # These tests cover the original three curated illustrative graphs.
+        cls.stations = load_stations(Path(__file__).resolve().parents[2] / "data" / "stations.json")
 
     def test_all_three_demo_hubs_loaded(self):
-        self.assertEqual(set(self.stations.keys()), {"NDLS", "CNB", "PRYJ"})
+        self.assertTrue({"NDLS", "CNB", "PRYJ"}.issubset(self.stations))
         for code, st in self.stations.items():
             self.assertTrue(st["is_illustrative"], f"{code} must be marked illustrative")
             self.assertGreaterEqual(len(st["nodes"]), 10)

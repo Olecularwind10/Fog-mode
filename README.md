@@ -39,10 +39,25 @@ P4 Replay fixtures are generated directly by P1 `run_replay()` and contain P1 ou
 
 ## Loko live data
 
-The Replay Lab can read public Indian Railway data from [Loko API](https://loko.devh.in/docs),
-using `lokox.devh.in/api/v1/...` for live train status and schedules. Loko status is displayed as
-live context and is not used to recalculate P_miss or replay-state decisions in JavaScript.
-Loko responses are cached briefly in the browser and protected by an 8-second timeout.
+The Replay Lab and Trip overview can read [Loko API](https://loko.devh.in/docs) data.
+In Journey setup, select a Loko station and two trains, then save the journey. The overview
+evaluates the incoming train's station delay and the outgoing train's estimated departure using
+a browser implementation of the core risk model. It uses the mapped transfer buffer where
+available and a platform heuristic otherwise.
+The journey date is the arrival day at the transfer station. Train origin dates are derived
+from the timetable's station day number, including overnight connections.
+
+The overview shows estimated arrival/departure times, scheduled times, delays and reported
+platforms. Journey selections are saved in browser storage and restored on reload. The overview
+fetches on opening, on returning to the tab after at least a minute, and on **Refresh Loko status**.
+Risk and feed age are recalculated locally each minute. Responses are cached for one minute and
+requests time out after 8 seconds.
+
+Loko asks clients to avoid repeated API calls. If your deployment has Loko partner access for
+automatic polling, set `VITE_LOKO_AUTHORIZED_POLL_SECONDS` to the interval allowed by that access
+(at least 60 seconds). Checks then run while the overview is visible. Automatic polling is off
+by default. The browser does not send alerts.
+Loko journeys are evaluated locally and are not saved to the AWS trip service.
 
 ## Local setup
 

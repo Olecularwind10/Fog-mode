@@ -86,7 +86,7 @@ export function ReplayLabPage() {
         {run.loko_live && (
           <section className={"loko-live " + (run.loko_live.unavailable ? "unavailable" : "")}>
             <div>
-              <b>Loko live feed</b>
+              <b>Live train feed</b>
               {run.loko_live.unavailable ? (
                 <span>{run.loko_live.reason}</span>
               ) : (

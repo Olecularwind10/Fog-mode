@@ -865,6 +865,8 @@ def run_replay(
         familiar=is_familiar,
         fog_level=fog_level,
         hour_ist=hour_ist,
+        from_position=(platform_override or {}).get("from_position", "middle"),
+        to_position=(platform_override or {}).get("to_position", "middle"),
     )
 
     sched_arr_1 = float(scenario["sched_arr_1_min"])
@@ -940,6 +942,8 @@ def run_replay(
                 familiar=is_familiar,
                 fog_level=fog_level,
                 hour_ist=hour_ist,
+                from_position=(platform_override or {}).get("from_position", "middle"),
+                to_position=(platform_override or {}).get("to_position", "middle"),
             )
             alert_context["from_pf"] = ping_from_pf
             alert_context["to_pf"] = ping_to_pf

@@ -11,7 +11,7 @@ async function request(path, options = {}, cacheMs = 60_000) {
   if (inFlight.has(key)) return inFlight.get(key);
 
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  const timeout = globalThis.setTimeout(() => controller.abort(), 8000);
   const promise = fetch(`${LOKO_BASE_URL}${path}`, {
     ...options,
     headers: {
@@ -20,14 +20,14 @@ async function request(path, options = {}, cacheMs = 60_000) {
     },
     signal: controller.signal,
   }).then(async (response) => {
-    if (!response.ok) throw new Error(`Loko API unavailable (${response.status})`);
+    if (!response.ok) throw new Error(`Live data unavailable (${response.status})`);
     return response.json();
-  }).finally(() => window.clearTimeout(timeout));
+  }).finally(() => globalThis.clearTimeout(timeout));
 
   inFlight.set(key, promise);
   try {
     const value = await promise;
-    cache.set(key, { at: Date.now(), value });
+    if (!value?.error && value?.success !== false) cache.set(key, { at: Date.now(), value });
     return value;
   } finally {
     inFlight.delete(key);

@@ -166,7 +166,14 @@ def load_stations(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
     else:
         raise ValueError(f"Unsupported stations.json format in {target}")
 
-    return {s["station_code"].upper(): s for s in items}
+    stations = {s["station_code"].upper(): s for s in items}
+    # The demo overlay retains the legacy NDLS topology and adds coach positions.
+    overlay = DEFAULT_DATA_DIR / "demo_station_graphs.json"
+    if path is None and overlay.exists():
+        with overlay.open(encoding="utf-8") as fh:
+            for station in json.load(fh)["stations"]:
+                stations[station["station_code"].upper()] = station
+    return stations
 
 
 def _parse_platform_number(pf: Any) -> Optional[int]:
@@ -447,6 +454,8 @@ def compute_route(
     fog_level: Optional[Any] = "moderate",
     hour_ist: Optional[int] = None,
     crowd_multiplier: Optional[float] = None,
+    from_position: str = "middle",
+    to_position: str = "middle",
 ) -> Dict[str, Any]:
     """
     Compute the shortest accessible transfer route and dynamic buffer.
@@ -481,6 +490,16 @@ def compute_route(
 
     start_node = _find_platform_node(nodes, from_norm)
     end_node = _find_platform_node(nodes, to_norm)
+    def position_node(platform_node, position):
+        position = str(position).lower()
+        if position not in {"front", "middle", "rear"}:
+            raise ValueError("Position must be front, middle, or rear")
+        if not platform_node or position == "middle":
+            return platform_node
+        return nodes_by_id.get(platform_node["id"] + "_" + position.upper())
+
+    start_node = position_node(start_node, from_position)
+    end_node = position_node(end_node, to_position)
     if not start_node or not end_node:
         return _heuristic_route(
             station_code=code,
@@ -519,6 +538,9 @@ def compute_route(
             ),
             "from_pf": from_norm,
             "to_pf": to_norm,
+            "from_position": from_position,
+            "to_position": to_position,
+            "distance_m": 0,
             "profile": prof_id,
             "profile_label": prof["label"],
             "familiar": bool(familiar),
@@ -593,6 +615,9 @@ def compute_route(
         ),
         "from_pf": from_norm,
         "to_pf": to_norm,
+        "from_position": from_position,
+        "to_position": to_position,
+        "distance_m": round(sum(float(e.get("distance_m", 0)) for e in edge_path), 1),
         "profile": prof_id,
         "profile_label": prof["label"],
         "familiar": bool(familiar),

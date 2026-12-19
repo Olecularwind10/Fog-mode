@@ -1,0 +1,263 @@
+[
+  [
+    {
+      "input": {
+        "now_min": 100,
+        "sched_arr_1_min": 120,
+        "sched_dep_2_min": 140,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 2,
+        "delay_min": 0
+      },
+      "expected": {
+        "p_miss": 0.0568,
+        "margin_min": 10.0,
+        "sigma_eff": 6.32,
+        "state": "WATCHING",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    },
+    {
+      "input": {
+        "now_min": 100,
+        "sched_arr_1_min": 120,
+        "sched_dep_2_min": 140,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 2,
+        "delay_min": 7
+      },
+      "expected": {
+        "p_miss": 0.3175,
+        "margin_min": 3.0,
+        "sigma_eff": 6.32,
+        "state": "WATCHING",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    },
+    {
+      "input": {
+        "now_min": 100,
+        "sched_arr_1_min": 120,
+        "sched_dep_2_min": 140,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 2,
+        "delay_min": 15
+      },
+      "expected": {
+        "p_miss": 0.7856,
+        "margin_min": -5.0,
+        "sigma_eff": 6.32,
+        "state": "CRITICAL",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    },
+    {
+      "input": {
+        "now_min": 100,
+        "sched_arr_1_min": 120,
+        "sched_dep_2_min": 140,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 2,
+        "delay_min": 0
+      },
+      "expected": {
+        "p_miss": 0.0568,
+        "margin_min": 10.0,
+        "sigma_eff": 6.32,
+        "state": "CRITICAL",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    },
+    {
+      "input": {
+        "now_min": 100,
+        "sched_arr_1_min": 120,
+        "sched_dep_2_min": 140,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 2,
+        "delay_min": 0
+      },
+      "expected": {
+        "p_miss": 0.0568,
+        "margin_min": 10.0,
+        "sigma_eff": 6.32,
+        "state": "WATCHING",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    },
+    {
+      "input": {
+        "now_min": 100,
+        "sched_arr_1_min": 120,
+        "sched_dep_2_min": 140,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 2,
+        "delay_min": 0
+      },
+      "expected": {
+        "p_miss": 0.0568,
+        "margin_min": 10.0,
+        "sigma_eff": 6.32,
+        "state": "WATCHING",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    }
+  ],
+  [
+    {
+      "input": {
+        "now_min": 100,
+        "sched_arr_1_min": 140,
+        "sched_dep_2_min": 155,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 3,
+        "delay_min": 2,
+        "sensitivity": "cautious",
+        "stale_min": 0,
+        "is_confirmed_ping": true
+      },
+      "expected": {
+        "p_miss": 0.3274,
+        "margin_min": 3.0,
+        "sigma_eff": 6.71,
+        "state": "AT_RISK",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    },
+    {
+      "input": {
+        "now_min": 106,
+        "sched_arr_1_min": 140,
+        "sched_dep_2_min": 155,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 3,
+        "delay_min": 5,
+        "sensitivity": "cautious",
+        "stale_min": 0,
+        "is_confirmed_ping": true
+      },
+      "expected": {
+        "p_miss": 0.7434,
+        "margin_min": -4.39,
+        "sigma_eff": 6.71,
+        "state": "CRITICAL",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.25,
+        "projected_drift_min": 4.39
+      }
+    },
+    {
+      "input": {
+        "now_min": 112,
+        "sched_arr_1_min": 140,
+        "sched_dep_2_min": 155,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 3,
+        "delay_min": 9,
+        "sensitivity": "cautious",
+        "stale_min": 0,
+        "is_confirmed_ping": true
+      },
+      "expected": {
+        "p_miss": 0.8881,
+        "margin_min": -8.16,
+        "sigma_eff": 6.71,
+        "state": "CRITICAL",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.25,
+        "projected_drift_min": 4.16
+      }
+    },
+    {
+      "input": {
+        "now_min": 118,
+        "sched_arr_1_min": 140,
+        "sched_dep_2_min": 155,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 3,
+        "delay_min": 9,
+        "sensitivity": "cautious",
+        "stale_min": 20,
+        "is_confirmed_ping": false
+      },
+      "expected": {
+        "p_miss": 0.8119,
+        "margin_min": -7.49,
+        "sigma_eff": 8.46,
+        "state": "CRITICAL",
+        "feed_stale": true,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.25,
+        "projected_drift_min": 3.49
+      }
+    },
+    {
+      "input": {
+        "now_min": 124,
+        "sched_arr_1_min": 140,
+        "sched_dep_2_min": 155,
+        "mu_buf_min": 10,
+        "sigma_buf_min": 3,
+        "delay_min": 20,
+        "sensitivity": "cautious",
+        "stale_min": 0,
+        "is_confirmed_ping": true
+      },
+      "expected": {
+        "p_miss": 0.9977,
+        "margin_min": -19.05,
+        "sigma_eff": 6.71,
+        "state": "CRITICAL",
+        "feed_stale": false,
+        "next_poll_min": 2,
+        "velocity_v_d": 0.25,
+        "projected_drift_min": 4.05
+      }
+    }
+  ],
+  [
+    {
+      "input": {
+        "now_min": 200,
+        "sched_arr_1_min": 180,
+        "sched_dep_2_min": 201,
+        "mu_buf_min": 8,
+        "sigma_buf_min": 2,
+        "delay_min": 15
+      },
+      "expected": {
+        "p_miss": 0.6242,
+        "margin_min": -2.0,
+        "sigma_eff": 6.32,
+        "state": "MISSED",
+        "feed_stale": false,
+        "next_poll_min": null,
+        "velocity_v_d": 0.0,
+        "projected_drift_min": 0.0
+      }
+    }
+  ]
+]

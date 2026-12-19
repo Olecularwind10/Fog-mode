@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {ArrowRight, Bell, Route} from 'lucide-react';
 import {fetchLokoStationSchedule, searchStations, searchTrains} from '../replay/lokoApi';
+import {stations} from './data';
 
 function parseTime(value) {
   if (!value || !/^\d{1,2}:\d{2}$/.test(value)) return null;
@@ -115,13 +116,17 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
 
   const arrivals=hub?.remote?trainResults.arrival:hub?.trains||[];
   const departures=hub?.remote?trainResults.departure:hub?.trains||[];
+  const localMatches=stationSearchActive&&stationQuery.trim().length>=2
+    ?stations.filter(st=>st.name.toLowerCase().includes(stationQuery.trim().toLowerCase())||st.code.toLowerCase().includes(stationQuery.trim().toLowerCase()))
+    :[];
+  const matches=[...localMatches,...stationResults.filter(st=>!localMatches.some(local=>local.code===st.code))];
 
   function chooseStation(station) {
     setStationQuery(`${station.name} (${station.code})`);
     setStationSearchActive(false);
     setStationResults([]);
     setStationSearchError('');
-    onStationSelect({code:station.code,name:station.name,remote:true});
+    onStationSelect({code:station.code,name:station.name,remote:!stations.some(st=>st.code===station.code)});
   }
 
   function updateLeg(key,value) {
@@ -196,7 +201,7 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
         setTrainLookup(current=>({...current,[key]:{
           name:found?.name||'',
           loading:false,
-          error:found?'':'Train number not found in Loko search.'
+          error:found?'':'Train number not found.'
         }}));
       }).catch(error=>{
         if(active)setTrainLookup(current=>({...current,[key]:{name:'',loading:false,error:error.message}}));
@@ -213,13 +218,13 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
         <label className="station-search-field">Transfer station
           <input type="search" value={stationQuery} placeholder="Search any station by name or code"
             onChange={event=>{setStationQuery(event.target.value);setStationSearchActive(true)}} aria-label="Search transfer stations"/>
-          {(stationResults.length>0||stationSearching||stationSearchError)&&<div className="station-search-results" role="listbox">
-            {stationSearching&&<span>Searching Loko stations…</span>}
-            {stationResults.map(station=><button type="button" role="option" key={station.code}
+          {(matches.length>0||stationSearching||stationSearchError)&&<div className="station-search-results" role="listbox">
+            {stationSearching&&<span>Searching stations…</span>}
+            {matches.map(station=><button type="button" role="option" key={station.code}
               onClick={()=>chooseStation(station)}>{station.name} <small>({station.code})</small></button>)}
             {stationSearchError&&<span className="search-error">{stationSearchError}</span>}
           </div>}
-          <small>Search by station name or code · results from Loko’s Indian Railways station directory</small>
+          <small>Search demo stations or the Indian Railways station directory</small>
         </label>
         <label>Journey date<input required type="date" value={s.date} onChange={e=>update({date:e.target.value})}/></label>
         {trainInput('first','Train 1 · arrival',first,arrivals)}
