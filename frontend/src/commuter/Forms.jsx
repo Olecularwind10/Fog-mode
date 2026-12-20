@@ -268,7 +268,6 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,liv
           </div>}
           <small>Search demo stations or the Indian Railways station directory</small>
         </label>
-        <label>Journey date<input required type="date" value={s.date} onChange={e=>update({date:e.target.value})}/></label>
         {trainInput('first','Train 1 · arrival',first,arrivals)}
         {trainInput('second','Train 2 · departure',second,departures)}
       </div>

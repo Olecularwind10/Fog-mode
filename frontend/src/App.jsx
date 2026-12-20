@@ -38,8 +38,8 @@ function App() {
   const [savedJourney]=useState(()=>{try{return readJourney(window.localStorage)}catch{return null}});
   const [settings,setSettings]=useState(()=>({
     ...stationSettings('DR'), fromPosition:'middle',toPosition:'middle',
-    date:istDate(),profile:'light',familiar:true,email:'',telegram:'',
-    telegramOn:false,sensitivity:'balanced',...savedJourney?.settings
+    profile:'light',familiar:true,email:'',telegram:'',telegramOn:false,sensitivity:'balanced',
+    ...savedJourney?.settings,date:istDate()
   }));
   const [remoteHub,setRemoteHub]=useState(()=>savedJourney?.remoteHub||null);
   const [trip,setTrip]=useState(null);
