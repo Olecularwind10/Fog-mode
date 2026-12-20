@@ -44,8 +44,16 @@ export function previewRoute(graph,settings,allowStairs=false) {
 }
 export function previewRisk(route,settings,first,second) {
   if (!route||!first||!second) return null;
-  const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
-  const margin=minutes(second.time)-minutes(first.time)-route.mu_buf_min;
+  const minutes=time=>{
+    if (typeof time!=='string'||!/^\d{1,2}:\d{2}$/.test(time)) return null;
+    const [hour,minute]=time.split(':').map(Number);
+    return hour*60+minute;
+  };
+  const arrive=minutes(first.arr_time||first.time);
+  const depart=minutes(second.dep_time||second.time);
+  if (arrive===null||depart===null) return null;
+  const gap=depart>arrive?depart-arrive:depart+1440-arrive;
+  const margin=gap-route.mu_buf_min;
   const sigma=Math.sqrt(route.sigma_buf_min**2+36);
   const x=margin/sigma, t=1/(1+.2316419*Math.abs(x));
   const tail=.39894228*Math.exp(-x*x/2)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
