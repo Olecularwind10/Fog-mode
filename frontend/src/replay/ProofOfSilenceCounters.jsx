@@ -19,7 +19,7 @@ export function ProofOfSilenceCounters({ run, naiveResults, fogResults, cursor }
         {current?.stale_min > 0 && <p className="blindspot">No fresh report · frozen ping treated as safe — blind to fog gap.</p>}
       </section>
       <section className="proof-card fog bento-tile w2" data-slot="a" data-bento-tile>
-        <div className="proof-heading"><h3>Fog Mode</h3><p>Uses report freshness and uncertainty before deciding to alert.</p></div>
+        <div className="proof-heading"><h3>Fog Mode</h3><p>Fog Mode checks how old the train report is, how uncertain the arrival estimate is, and how likely you are to miss the connection before it decides to alert you.</p></div>
         <div className="proof-metrics"><div><span>Actionable alerts</span><b>{fogSent}</b></div><div><span>Alerts held back</span><b>{suppressed}</b></div></div>
         <div className="proof-badges"><span className={"state " + (current?.state || "WATCHING").toLowerCase()}>{current?.state || "WATCHING"}</span>
           {current?.feed_stale && <span className="stale pulse">FEED_STALE</span>}</div>
