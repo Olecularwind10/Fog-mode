@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { runReplay, USE_MOCK } from "./replayApi";
+import React, { useEffect, useRef, useState } from "react";
+import { runReplay, fetchReplayLive, USE_MOCK } from "./replayApi";
+import {istDate} from './lokoApi';
 import { usePlayback } from "./usePlayback";
 import { ScenarioControls } from "./ScenarioControls";
 import { ProofOfSilenceCounters } from "./ProofOfSilenceCounters";
@@ -24,25 +25,33 @@ const SCENARIOS = [
   { scenario_id: "confirmed_miss", title: "Confirmed Miss + Ranked Backups" },
 ];
 
-export function ReplayLabPage() {
+export function ReplayLabPage({journeyMap=null}) {
   const firstScenario = "dense_fog_dropout";
   const [scenarioId, setScenarioId] = useState(firstScenario);
   const [profile, setProfile] = useState("solo");
+  const [mapSource,setMapSource]=useState('journey');
   const [run, setRun] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [platformOverride, setPlatformOverride] = useState(null);
+  const [extraStale, setExtraStale] = useState(0);
+  const [liveFeed,setLiveFeed]=useState({});
+  const [liveDates,setLiveDates]=useState(()=>({first:istDate(),second:istDate()}));
+  const liveRequest=useRef(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError("");
-    runReplay({ scenarioId, profile })
+    liveRequest.current++;
+    setLiveFeed({});
+    runReplay({ scenarioId, profile, platformOverride, extraStale: Boolean(extraStale) })
       .then((result) => { if (active) setRun(result); })
       .catch((cause) => { if (active) setError(cause.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [scenarioId, profile, retry]);
+  }, [scenarioId, profile, retry, platformOverride, extraStale]);
 
   const fogResults = run?.fog_mode_results || [];
   const naiveResults = run?.naive_results || [];
@@ -50,19 +59,26 @@ export function ReplayLabPage() {
   const playback = { ...playbackBase, pollCount: fogResults.length };
   playback.setSpeed = playbackBase.setSpeed;
   const [speed, setSpeed] = useState(1200);
-  const [platformOverride, setPlatformOverride] = useState(null);
-  const [extraStale, setExtraStale] = useState(0);
+  async function checkLive() {
+    const request=++liveRequest.current;
+    setLiveFeed({loading:true});
+    try {
+      const data=await fetchReplayLive(run,liveDates);
+      if(request===liveRequest.current)setLiveFeed({data});
+    } catch(error) {
+      if(request===liveRequest.current)setLiveFeed({error:error.message||'Live status unavailable.'});
+    }
+  }
 
   useEffect(() => {
     playbackBase.setCursor(0);
-  }, [scenarioId, profile]);
-
-  useEffect(() => {
-    playbackBase.speed = speed;
-  }, [speed]);
+  }, [scenarioId, profile, platformOverride, extraStale]);
 
   const loadOptions = (value) => {
     setScenarioId(value);
+    setMapSource('scenario');
+    setPlatformOverride(null);
+    setExtraStale(0);
   };
 
   return (
@@ -81,48 +97,45 @@ export function ReplayLabPage() {
           playback={{ ...playback, cursor: playbackBase.cursor, stepBack: playbackBase.stepBack, stepForward: playbackBase.stepForward, reset: playbackBase.reset, play: playbackBase.play, pause: playbackBase.pause, playing: playbackBase.playing }}
           speed={speed}
           onSpeed={(value) => { setSpeed(value); playbackBase.setSpeed(value); }}
-          source={{ live: !USE_MOCK }}
+          source={{ live: !USE_MOCK&&!run?.sourceFallback&&!platformOverride&&!extraStale, simulation:Boolean(platformOverride||extraStale), fallback:Boolean(run?.sourceFallback) }}
         />
       {loading && <section className="replay-state bento-tile w2" data-slot="n" data-bento-tile><div className="skeleton"/>Loading replay…</section>}
       {!loading && error && <section className="replay-state bento-tile w2" data-slot="b" data-bento-tile><b>Replay unavailable</b><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Retry</button></section>}
       {!loading && !error && run && <>
-        {run.loko_live && (
-          <section className={"loko-live bento-tile w2 " + (run.loko_live.unavailable ? "unavailable" : "")}
-            data-slot="a" data-bento-tile>
-            <div>
-              <b>Live train feed</b>
-              {run.loko_live.unavailable ? (
-                <span>{run.loko_live.reason}</span>
-              ) : (
-                <span>
-                  Leg 1: {run.loko_live.leg1.runningStatus} · {run.loko_live.leg1.delayMin} min delay
-                  {run.loko_live.leg1.platform ? ` · PF ${run.loko_live.leg1.platform}` : ""}
-                  {" | "}Leg 2: {run.loko_live.leg2.runningStatus} · {run.loko_live.leg2.delayMin} min delay
-                  {run.loko_live.leg2.platform ? ` · PF ${run.loko_live.leg2.platform}` : ""}
-                </span>
-              )}
-            </div>
-            <a href="https://loko.devh.in/docs" target="_blank" rel="noreferrer">API docs</a>
-          </section>
-        )}
+        {run.sourceFallback&&<p className="replay-source-warning" role="status">The replay API was unavailable or returned an incompatible trace. Showing the local snapshot.</p>}
+        {run.train1_no&&run.train2_no&&<section className="live-context bento-tile w2" data-slot="a" data-bento-tile>
+          <b>Live train context</b><small>Check each train’s origin date for current status. Replay calculations remain separate.</small>
+          <div className="live-context-dates">{['first','second'].map((leg,index)=><label key={leg}>
+            Train {index+1} start date<input type="date" value={liveDates[leg]} onChange={e=>{
+              liveRequest.current++;setLiveFeed({});setLiveDates(d=>({...d,[leg]:e.target.value}));
+            }}/></label>)}</div>
+          <button type="button" disabled={liveFeed.loading||!liveDates.first||!liveDates.second} onClick={checkLive}>
+            {liveFeed.loading?'Checking…':'Check live status'}</button>
+          {liveFeed.error&&<small role="status">{liveFeed.error}</small>}
+          {liveFeed.data&&<small>Leg 1 · {liveFeed.data.leg1.runningStatus} · {liveFeed.data.leg1.delayMin} min delay<br/>
+            Leg 2 · {liveFeed.data.leg2.runningStatus} · {liveFeed.data.leg2.delayMin} min delay</small>}
+        </section>}
         <div className="chaos-strip bento-tile w2" data-slot="d" data-bento-tile>
           <span>Chaos controls</span>
-          <button type="button" onClick={() => setExtraStale((value) => value ? 0 : 15)}>{extraStale ? "Clear +" : "Drop GPS feed +15m"}</button>
-          <button type="button" onClick={() => setPlatformOverride((value) => value ? null : (run.station_code === "CNB" ? "8" : run.station_code === "PRYJ" ? "9" : "12"))}>
+          <button type="button" onClick={() => {setExtraStale(value=>value?0:15);setMapSource('scenario')}}>{extraStale ? "Clear dropout" : "Simulate feed dropout"}</button>
+          <button type="button" onClick={() => {setPlatformOverride(value=>value?null:(run.station_code === "CNB" ? "8" : run.station_code === "PRYJ" ? "9" : "12"));setMapSource('scenario')}}>
             {platformOverride ? "Clear platform change" : "Simulate platform change"}
           </button>
-          {(extraStale > 0 || platformOverride) && <small>Controls are indicators in mock mode; live mode requires a /replay/run platform parameter.</small>}
+          {(extraStale > 0 || platformOverride) && <small>Showing a local simulation generated by the Python engine.</small>}
         </div>
         <ProofOfSilenceCounters run={run} naiveResults={naiveResults} fogResults={fogResults} cursor={playbackBase.cursor}/>
         <UncertaintyChart fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor}
-          cutoff={run.fog_mode_results?.[0]?.cutoff_min || 0}
+          cutoff={run.fog_mode_results?.[0]?.sched_dep_2_min ?? 0}
           onCursor={playbackBase.setCursor}/>
         <WhyInspector run={run} fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor} onCursor={playbackBase.setCursor}/>
         <FallbackPreviewCard fallbacks={run.fallbacks}/>
-        <StationMapBridge run={run} stationCode={run.station_code} profile={profile}/>
-        <AuditLogTable fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor} onCursor={playbackBase.setCursor}/>
       </>}
       </div>
+      {!loading&&!error&&run&&<div className="replay-details">
+        <StationMapBridge run={run} stationCode={run.station_code} profile={profile}
+          journeyMap={journeyMap} mapSource={mapSource} onMapSourceChange={setMapSource}/>
+        <AuditLogTable fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor} onCursor={playbackBase.setCursor}/>
+      </div>}
     </section>
   );
 }

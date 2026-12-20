@@ -3,10 +3,12 @@ import json
 try:
     import engine
     import seed_data
+    from contracts import station_route, PROFILES
     from aws_helpers import env, from_dynamo, get_table, json_response
     from adapters import railradar
 except ImportError:
     from .. import engine, seed_data
+    from ..contracts import station_route, PROFILES
     from ..aws_helpers import env, from_dynamo, get_table, json_response
     from ..adapters import railradar
 
@@ -74,16 +76,13 @@ def lambda_handler(event, context):
     if path.startswith("/stations/") and path.endswith("/map"):
         code = params.get("station_code") or path.split("/")[2]
         code = str(code).upper()
-        graph = _graph(code)
-        route = engine.compute_shortest_path(
-            graph,
-            query.get("from_pf", "2"),
-            query.get("to_pf", "6"),
-            profile=query.get("profile", "solo"),
-            familiar=_bool(query.get("familiar"), True),
-            crowd_mult=float(query.get("crowd_mult", 1.0)),
-            fog_mult=float(query.get("fog_mult", 1.0)),
-        )
+        profile = query.get("profile", "solo")
+        positions = [query.get("from_position", "middle"), query.get("to_position", "middle")]
+        if profile not in PROFILES or any(p not in ("front", "middle", "rear") for p in positions):
+            return json_response(400, {"error": "Invalid profile or coach position"})
+        route = station_route(code, query.get("from_pf", "2"), query.get("to_pf", "6"),
+                              profile=profile, familiar=_bool(query.get("familiar"), True),
+                              from_position=positions[0], to_position=positions[1])
         return json_response(200, route)
 
     if path == "/stations":

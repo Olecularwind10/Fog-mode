@@ -5,6 +5,12 @@ import {evaluateLivePoll, estimatedBuffer} from '../src/commuter/liveDecision.js
 import {journeyTimes, readRun, evaluateSample, fetchMonitorSample} from '../src/commuter/lokoMonitor.js';
 
 const fixtures=JSON.parse(readFileSync(new URL('./decision-parity.json',import.meta.url),'utf8'));
+
+test('replay and commuter profile names share transfer estimates',()=>{
+  assert.deepEqual(estimatedBuffer('0','1','solo',true),estimatedBuffer('0','1','light',true));
+  assert.deepEqual(estimatedBuffer('2','6','heavy_luggage',false),estimatedBuffer('2','6','luggage',false));
+  assert.ok(estimatedBuffer('2','6','senior',true).mu_buf_min>estimatedBuffer('2','6','light',true).mu_buf_min);
+});
 test('browser risk outputs agree with Python decision engine',()=>{
   for(const rows of fixtures) {
     let state;

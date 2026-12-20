@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 try:
     import engine
     import seed_data
+    from contracts import station_route, simulation_ticks
     from aws_helpers import (
         env, from_dynamo, get_sns_client, get_table, json_response,
         schedule_next_poll, to_dynamo,
@@ -14,6 +15,7 @@ try:
     from adapters import railradar, notifier
 except ImportError:
     from .. import engine, seed_data
+    from ..contracts import station_route, simulation_ticks
     from ..aws_helpers import (
         env, from_dynamo, get_sns_client, get_table, json_response,
         schedule_next_poll, to_dynamo,
@@ -102,14 +104,14 @@ def lambda_handler(event, context):
     from_pf = str(body.get("from_pf", "2"))
     to_pf = str(body.get("to_pf", "6"))
     graph = _graph(station_code)
-    walk_route = engine.compute_shortest_path(
-        graph, from_pf, to_pf, profile=profile,
-        familiar=bool(body.get("familiar", True)),
-        crowd_mult=float(body.get("crowd_mult", 1.0)),
-        fog_mult=float(body.get("fog_mult", 1.0)),
-    )
-    scenario_id = str(body.get("scenario_id", "fog_dropout"))
+    from_position, to_position = body.get("from_position", "middle"), body.get("to_position", "middle")
+    if any(p not in ("front", "middle", "rear") for p in (from_position, to_position)):
+        return json_response(400, {"error": "Invalid coach position"})
+    walk_route = station_route(station_code, from_pf, to_pf, profile, bool(body.get("familiar", True)),
+                               from_position, to_position)
+    scenario_id = str(body.get("scenario_id", "dense_fog_dropout"))
     scenario = seed_data.get_scenario(scenario_id)
+    ticks = simulation_ticks(scenario_id, scheduled_arr, from_pf) if mode == "sim" else None
     if mode == "sim" and scenario:
         candidates = scenario["fallback_candidates"]
     else:
@@ -126,7 +128,7 @@ def lambda_handler(event, context):
     ping = railradar.fetch_leg1_ping(
         {"leg1_train": str(body["leg1_train"]), "journey_date": str(body["journey_date"]),
          "scenario_id": scenario_id, "from_pf": from_pf},
-        mode=mode, scenario_data=scenario, tick_index=0,
+        mode=mode, scenario_data={"ticks": ticks} if ticks else scenario, tick_index=0,
     )
     trip_state = {
         "scheduled_arr_epoch": scheduled_arr,
@@ -159,8 +161,11 @@ def lambda_handler(event, context):
         "sensitivity": sensitivity,
         "from_pf": from_pf,
         "to_pf": to_pf,
+        "from_position": from_position,
+        "to_position": to_position,
         "mode": mode,
         "scenario_id": scenario_id,
+        "simulation_ticks": ticks or [],
         "email": body.get("email", ""),
         "telegram_chat_id": body.get("telegram_chat_id", ""),
         "crowd_mult": float(body.get("crowd_mult", 1.0)),
@@ -175,6 +180,11 @@ def lambda_handler(event, context):
         "walk_route": walk_route,
         "fallbacks": fallbacks,
         **eval_result["updated_trip_state"],
+        "p_miss": eval_result["p_miss"],
+        "margin_min": eval_result["margin_min"],
+        "sigma_eff": eval_result["sigma_eff"],
+        "stale_min": eval_result["staleness_min"],
+        "feed_stale": eval_result["feed_stale"],
     }
     trips_table = get_table("TRIPS_TABLE")
     events_table = get_table("TRIP_EVENTS_TABLE")

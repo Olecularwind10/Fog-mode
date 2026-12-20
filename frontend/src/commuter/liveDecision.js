@@ -81,6 +81,7 @@ export function evaluateLivePoll({now_min,sched_arr_1_min,sched_dep_2_min,mu_buf
 }
 
 export function estimatedBuffer(from,to,profile,familiar) {
+  profile=({solo:'light',heavy_luggage:'luggage'})[profile]??profile;
   const [pace,offset,sigma]=({light:[1,0,1.2],luggage:[1.25,1.5,2],
     senior:[1.4,2,2.5],lift_only:[1.3,2,2.2]})[profile]??[1,0,1.2];
   const a=String(from??'').trim().toUpperCase(), b=String(to??'').trim().toUpperCase();

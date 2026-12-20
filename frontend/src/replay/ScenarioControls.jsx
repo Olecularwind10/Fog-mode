@@ -19,7 +19,7 @@ export function ScenarioControls({ scenarios, scenarioId, onScenario, profiles, 
               onClick={() => onProfile(item.id)}>{item.label}</button>
           ))}
         </div>
-        <span className={"source-pill " + (source.live ? "live" : "mock")}>{source.live ? "LIVE AWS API" : "LOCAL SNAPSHOT / MOCK"}</span>
+        <span className={"source-pill " + (source.live ? "live" : "mock")}>{source.simulation?"LOCAL SIMULATION":source.live ? "AWS REPLAY API" : source.fallback ? "LOCAL FALLBACK" : "LOCAL SNAPSHOT / MOCK"}</span>
       </div>
       <div className="playback-bar">
         <button type="button" onClick={playback.playing ? playback.pause : playback.play}>{playback.playing ? "Pause" : "Play"}</button>

@@ -1,0 +1,33 @@
+{
+  "scenario_id": "confirmed_miss",
+  "title": "Confirmed Miss + Ranked Backups",
+  "subtitle": "Clean escalation WATCHING → AT_RISK → CRITICAL → MISSED",
+  "description": "Heavy winter fog compounds delays for Howrah Rajdhani (12302) approaching Kanpur Central. Fog Mode escalates smoothly through each risk state, stops polling once MISSED is confirmed, and attaches ranked backup trains to Patna.",
+  "station_code": "CNB",
+  "destination_code": "PNBE",
+  "train1_no": "12302",
+  "train1_name": "Howrah Rajdhani Express",
+  "train2_no": "12310",
+  "train2_name": "Tejas Rajdhani (NDLS–PNBE)",
+  "from_pf": "2",
+  "to_pf": "6",
+  "default_profile": "solo",
+  "default_familiar": true,
+  "default_sensitivity": "balanced",
+  "fog_level": "dense",
+  "hour_ist": 21,
+  "sched_arr_1_min": 1295,
+  "sched_dep_2_min": 1317,
+  "sigma_delay_min": 4.5,
+  "initial_delay_min": 4,
+  "pings": [
+    { "time_min": 1245, "delay_min": 4, "stale_min": 0, "is_confirmed_ping": true, "note": "Running near schedule." },
+    { "time_min": 1255, "delay_min": 9, "stale_min": 0, "is_confirmed_ping": true, "note": "Dense fog speed restriction ahead → AT_RISK." },
+    { "time_min": 1265, "delay_min": 13, "stale_min": 0, "is_confirmed_ping": true, "note": "Delay climbing steadily → CRITICAL alert sent." },
+    { "time_min": 1273, "delay_min": 17, "stale_min": 0, "is_confirmed_ping": true, "note": "Further slip — staying calm inside cooldown." },
+    { "time_min": 1281, "delay_min": 21, "stale_min": 0, "is_confirmed_ping": true, "note": "Cannot clear buffer in time." },
+    { "time_min": 1291, "delay_min": 27, "stale_min": 0, "is_confirmed_ping": true, "note": "Past recovery margin." },
+    { "time_min": 1301, "delay_min": 31, "stale_min": 0, "is_confirmed_ping": true, "note": "Connection mathematically MISSED — attach ranked backups." },
+    { "time_min": 1309, "delay_min": 33, "stale_min": 0, "is_confirmed_ping": true, "note": "Terminal MISSED — EventBridge loop stops cleanly." }
+  ]
+}

@@ -4,6 +4,11 @@ import {
   ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis,
 } from "recharts";
 
+function selectChartPoll(state,onCursor) {
+  const value=state?.activeTooltipIndex??state?.activeLabel;
+  if(value!==null&&value!==undefined&&value!==''&&Number.isInteger(Number(value)))onCursor(Number(value));
+}
+
 function DarkTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   const row = payload.find((item) => item.payload)?.payload;
@@ -72,7 +77,7 @@ export function UncertaintyChart({ fogResults, cursor, cutoff, onCursor }) {
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} syncId="fog-replay" margin={{ top: 18, right: 12, left: 0, bottom: 8 }}
               onClick={(state) => {
-                if (typeof state?.activeTooltipIndex === "number") onCursor(state.activeTooltipIndex);
+                selectChartPoll(state,onCursor);
               }}>
               <CartesianGrid stroke="var(--hair)" strokeDasharray="4 4"/>
               <XAxis dataKey="pollIndex" type="number" domain={[0, Math.max(0, data.length - 1)]} allowDecimals={false}
@@ -96,7 +101,7 @@ export function UncertaintyChart({ fogResults, cursor, cutoff, onCursor }) {
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} syncId="fog-replay" margin={{ top: 8, right: 12, left: 0, bottom: 18 }}
               onClick={(state) => {
-                if (typeof state?.activeTooltipIndex === "number") onCursor(state.activeTooltipIndex);
+                selectChartPoll(state,onCursor);
               }}>
               <CartesianGrid stroke="var(--hair)" strokeDasharray="4 4"/>
               <XAxis dataKey="pollIndex" type="number" domain={[0, Math.max(0, data.length - 1)]} allowDecimals={false}

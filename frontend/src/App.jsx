@@ -145,7 +145,7 @@ function App() {
     } catch(e){setError(e.message)} finally{setBusy(false)}
   }
   const nav=[['overview',Activity,'Trip overview'],['setup',Route,'Journey setup'],
-    ['alerts',Bell,'Alert settings']];
+    ['alerts',Bell,'Alert settings'],['replay',FlaskConical,'Replay']];
   return <div className="app-shell min-h-screen">
     <header className="bento-topbar">
       <div className="brand-lockup"><div className="brand-mark"><TrainFront size={21}/></div>
@@ -164,9 +164,6 @@ function App() {
         <button className="theme-toggle" type="button" onClick={()=>setTheme(current=>({...current,mode:current.mode==='dark'?'light':'dark'}))}
           aria-label={theme.mode==='dark'?'Switch to light mode':'Switch to dark mode'}>
           {theme.mode==='dark'?<Sun size={17}/>:<Moon size={17}/>}<span>{theme.mode==='dark'?'Light':'Dark'}</span>
-        </button>
-        <button className="replay-trigger" type="button" onClick={()=>{setSection('replay');setMotionKey(value=>value+1)}}>
-          <FlaskConical size={16}/> Replay
         </button>
       </div>
     </header>
@@ -190,7 +187,11 @@ function App() {
           liveJourney={loko.trip?.journey} liveLoading={loko.loading} liveError={loko.error} departureDeparted={departureDeparted} onRefreshLive={loko.refresh}
           onStationSelect={selectStation} onScheduleLoaded={loadStationSchedule} onRequestLiveSchedule={requestLiveSchedule}/>}
         {section==='alerts'&&<AlertSettings {...{settings,update,valid,save,busy}}/>}
-        {section==='replay'&&<Suspense fallback={<p>Loading Replay Lab…</p>}><ReplayLabPage/></Suspense>}
+        {section==='replay'&&<Suspense fallback={<p>Loading Replay Lab…</p>}>
+          <ReplayLabPage journeyMap={selected&&hub?{stationCode:hub.code,stationName:hub.name,
+            fromPf:settings.fromPf,toPf:settings.toPf,fromPosition:settings.fromPosition,
+            toPosition:settings.toPosition,profile:settings.profile,familiar:settings.familiar,route}:null}/>
+        </Suspense>}
         {error&&<div className="error" role="alert">{error}</div>}
         <footer className="app-footer">Fog Mode · Rail data is provided by selected live API feeds.</footer>
     </main>

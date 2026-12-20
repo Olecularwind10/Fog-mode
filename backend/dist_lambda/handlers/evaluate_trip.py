@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 try:
     import engine
     import seed_data
+    from contracts import station_route
     from aws_helpers import (
         env, from_dynamo, get_table, json_response, schedule_next_poll,
         cancel_poll_schedule, commit_trip_eval_atomic, to_dynamo, get_sns_client,
@@ -11,6 +12,7 @@ try:
     from adapters import railradar, notifier
 except ImportError:
     from .. import engine, seed_data
+    from ..contracts import station_route
     from ..aws_helpers import (
         env, from_dynamo, get_table, json_response, schedule_next_poll,
         cancel_poll_schedule, commit_trip_eval_atomic, to_dynamo, get_sns_client,
@@ -83,13 +85,9 @@ def lambda_handler(event, context):
         trip["familiar"] = bool(overrides["familiar_override"])
 
     graph = _graph(station_code)
-    walk_route = engine.compute_shortest_path(
-        graph, trip.get("from_pf", "2"), trip.get("to_pf", "6"),
-        profile=trip.get("profile", "solo"),
-        familiar=bool(trip.get("familiar", True)),
-        crowd_mult=float(trip.get("crowd_mult", 1.0)),
-        fog_mult=float(trip.get("fog_mult", 1.0)),
-    )
+    walk_route = station_route(station_code, trip.get("from_pf", "2"), trip.get("to_pf", "6"),
+                               trip.get("profile", "solo"), bool(trip.get("familiar", True)),
+                               trip.get("from_position", "middle"), trip.get("to_position", "middle"))
 
     mode = str(trip.get("mode", env("TRANSIT_MODE", "sim")))
     old_tick = int(trip.get("sim_tick_index", 0))
@@ -98,6 +96,8 @@ def lambda_handler(event, context):
     if mode == "sim":
         new_tick = max(0, new_tick)
     scenario = seed_data.get_scenario(trip.get("scenario_id"))
+    if trip.get("simulation_ticks"):
+        scenario = {"ticks": trip["simulation_ticks"]}
     ping = railradar.fetch_leg1_ping(
         trip, mode=mode, scenario_data=scenario, tick_index=new_tick,
     )
@@ -144,6 +144,11 @@ def lambda_handler(event, context):
         "scheduled_arr_epoch": trip.get("scheduled_arr_epoch"),
         "leg2_dep_epoch": trip.get("leg2_dep_epoch"),
         **eval_result["updated_trip_state"],
+        "p_miss": eval_result["p_miss"],
+        "margin_min": eval_result["margin_min"],
+        "sigma_eff": eval_result["sigma_eff"],
+        "stale_min": eval_result["staleness_min"],
+        "feed_stale": eval_result["feed_stale"],
     }
     committed = commit_trip_eval_atomic(
         trips_table, trip_id, int(trip.get("eval_version", 0)), updated_fields,

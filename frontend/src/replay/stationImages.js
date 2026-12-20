@@ -2,6 +2,14 @@ const stationImageModules = import.meta.glob(
   "../../../station img/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
   { eager: true, import: "default" }
 );
+const stationMapModules = import.meta.glob(
+  "../../../station_maps/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
+  { eager: true, import: "default" }
+);
+
+const mapByCode = Object.fromEntries(Object.entries(stationMapModules).map(([path,url])=>[
+  (path.split("/").pop()||"").split("_")[0].toUpperCase(),url
+]));
 
 const CODE_TO_STEMS = {
   ADI: ["ahmedabad", "ahemdabad", "adi"],
@@ -31,6 +39,7 @@ const imageByStem = Object.fromEntries(
  */
 export function getStationImage(stationCode, stationName) {
   const code = String(stationCode || "").trim().toUpperCase();
+  if (mapByCode[code]) return mapByCode[code];
   const candidates = CODE_TO_STEMS[code] || [];
   for (const stem of candidates) {
     if (imageByStem[stem]) return imageByStem[stem];
@@ -47,16 +56,10 @@ export function getStationImage(stationCode, stationName) {
   if (lowerCode && imageByStem[lowerCode]) return imageByStem[lowerCode];
 
   const normalizedName = normalize(stationName);
-  const nameTokens = normalizedName.split(" ").filter(Boolean);
   for (const [stem, url] of Object.entries(imageByStem)) {
     const normalizedStem = normalize(stem);
     if (!normalizedStem) continue;
-    if (nameTokens.includes(normalizedStem)) return url;
-    if (normalizedStem.length >= 4 && normalizedName.includes(normalizedStem)) {
-      return url;
-    }
-    const stemTokens = normalizedStem.split(" ").filter((t) => t.length >= 4 && t !== "junction");
-    if (stemTokens.some((t) => nameTokens.includes(t))) {
+    if (normalizedStem.length >= 4 && (` ${normalizedName} `).includes(` ${normalizedStem} `)) {
       return url;
     }
   }
