@@ -1,7 +1,9 @@
 import React from 'react';
 import {Footprints, Map, Ruler} from 'lucide-react';
+import {getStationImage} from '../replay/stationImages';
 
-export function StationMap({graph,route,settings:s,update,error,readOnly=false,className='panel station-map',tileSlot,tileLabel,title}) {
+export function StationMap({graph,route,settings:s,update,error,readOnly=false,className='panel station-map',tileSlot,tileLabel,title,stationImageUrl}) {
+  const resolvedImageUrl=stationImageUrl??getStationImage(graph?.station_code,graph?.station_name);
   const nodes=Object.fromEntries((route?.nodes??[]).map(n=>[n.id,n]));
   const active=new Set(route?.shortest_path_edges??[]);
   const dimmed=new Set(route?.dimmed_edge_ids??[]);
@@ -47,5 +49,6 @@ export function StationMap({graph,route,settings:s,update,error,readOnly=false,c
     {graph.source_urls?.map(url=><a className="map-source" key={url} href={url} target="_blank" rel="noreferrer">{url.includes('openstreetmap')?'© OpenStreetMap contributors':'D’source visual reference'}</a>)}
     {error&&<p className="map-disclaimer" role="status">{error}</p>}
     {route?.step_free_fallback_used&&<p className="map-disclaimer" role="alert">No verified step-free route was found. The displayed route may contain stairs.</p>}
+    {resolvedImageUrl&&<div className="station-photo-wrap"><img src={resolvedImageUrl} alt={`${graph.station_name||graph.station_code} wayfinding map`} className="station-photo"/></div>}
   </section>;
 }

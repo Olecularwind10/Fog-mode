@@ -3,6 +3,8 @@
 .map-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .map-controls label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .map-controls select { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--line); background: white; color: #112a46; font: inherit; }
+.station-photo-wrap { margin: 14px 22px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #f2f6fa; }
+.station-photo { display: block; width: 100%; height: auto; }
 .map-drawing { margin: 0 22px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f2f6fa; color: #112a46; overflow: hidden; }
 .map-drawing svg { display: block; width: 100%; height: auto; }
 .platform-bar { stroke: #d0e0ef; stroke-width: 13; stroke-linecap: round; }
