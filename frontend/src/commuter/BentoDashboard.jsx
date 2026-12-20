@@ -9,7 +9,9 @@ export function BentoDashboard({
   const mapped=hub?.graph;
   const hasRouteValue=key=>Number.isFinite(route?.[key]);
   return <div className="bento-grid overview-bento">
-    <RiskTile trip={trip} sourceLabel={sampleMode?'SAMPLE DATA':hub?.remote?'LOKO LIVE':'FOG API'}
+    <RiskTile trip={trip} sourceLabel={sampleMode?'SAMPLE DATA':
+      trip?.scheduledOnly||trip?.source?.toLowerCase().includes('scheduled')?'SCHEDULED ONLY':
+        hub?.remote?'LOKO LIVE':'FOG API'}
       sampleMode={sampleMode} monitor={monitor}/>
     <JourneyLegTile leg="arrival" train={first} live={liveJourney?.arrival} station={hub?.name||hub?.code}
       sampleMode={sampleMode}/>

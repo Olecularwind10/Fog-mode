@@ -62,3 +62,9 @@ export function previewRisk(route,settings,first,second) {
     alert_state:p>=.70?'CRITICAL':p>=(settings.sensitivity==='cautious'?.30:.35)?'AT_RISK':'WATCHING',
     stale_min:0,next_poll_at:new Date(Date.now()+120000).toISOString()};
 }
+
+export function previewScheduledRisk(route,settings,first,second) {
+  const estimate=previewRisk(route,settings,first,second);
+  return estimate?{...estimate,scheduledOnly:true,
+    source:'Scheduled-only estimate (assumes on-time arrival)'}:null;
+}

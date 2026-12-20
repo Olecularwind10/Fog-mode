@@ -1,3 +1,9 @@
+import {
+  getOfflineStationSchedule,
+  searchOfflineStations,
+  searchOfflineTrains,
+} from './offlineTimetable.js';
+
 export const LOKO_BASE_URL = "https://lokox.devh.in";
 
 const inFlight = new Map();
@@ -47,11 +53,31 @@ export function istDate(offsetDays = 0) {
 }
 
 export async function searchStations(query) {
-  return request(`/api/v1/search/station?q=${encodeURIComponent(query)}`, {}, 300_000);
+  try {
+    const result = await request(`/api/v1/search/station?q=${encodeURIComponent(query)}`, {}, 300_000);
+    if (result?.error || result?.success === false) throw new Error(result.error || 'Station search failed.');
+    return result;
+  } catch (error) {
+    try {
+      return await searchOfflineStations(query);
+    } catch (offlineError) {
+      throw new Error(`Station search unavailable: ${error.message} Offline timetable: ${offlineError.message}`);
+    }
+  }
 }
 
 export async function searchTrains(query) {
-  return request(`/api/v1/search/train?q=${encodeURIComponent(query)}`, {}, 300_000);
+  try {
+    const result = await request(`/api/v1/search/train?q=${encodeURIComponent(query)}`, {}, 300_000);
+    if (result?.error || result?.success === false) throw new Error(result.error || 'Train search failed.');
+    return result;
+  } catch (error) {
+    try {
+      return await searchOfflineTrains(query);
+    } catch (offlineError) {
+      throw new Error(`Train search unavailable: ${error.message} Offline timetable: ${offlineError.message}`);
+    }
+  }
 }
 
 export async function findDirectTrains(from, to, date = istDate()) {
@@ -93,11 +119,21 @@ export async function fetchLokoStationLive(station, destination, hours = 3) {
   }, 60_000);
 }
 
-export async function fetchLokoStationSchedule(stationCode) {
-  return request("/api/v1/station/schedule", {
-    method: "POST",
-    body: JSON.stringify({ station_code: stationCode }),
-  }, 300_000);
+export async function fetchLokoStationSchedule(stationCode, date) {
+  try {
+    const result = await request("/api/v1/station/schedule", {
+      method: "POST",
+      body: JSON.stringify({ station_code: stationCode }),
+    }, 300_000);
+    if (Array.isArray(result?.trains) && result.trains.length) return result;
+    throw new Error('Loko returned no station schedule.');
+  } catch (error) {
+    try {
+      return await getOfflineStationSchedule(stationCode, date || istDate());
+    } catch (offlineError) {
+      throw new Error(`Station timetable unavailable: ${error.message} Offline timetable: ${offlineError.message}`);
+    }
+  }
 }
 
 export async function fetchLokoLiveMap() {

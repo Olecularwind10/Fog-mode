@@ -12,6 +12,9 @@ function liveClock(timestamp) {
 
 function freshnessLabel(trip,monitor,sampleMode) {
   if(sampleMode)return 'Live feed not connected';
+  if(trip?.scheduledOnly||trip?.source?.toLowerCase().includes('scheduled')) return monitor?.error
+    ? 'Live feed unavailable · scheduled estimate'
+    : monitor?.loading?'Scheduled estimate · checking live feed':'Scheduled estimate · no live report';
   if(monitor?.loading&&!trip)return 'Checking Loko…';
   if(monitor?.error)return 'Status needs attention';
   if(!trip)return 'No live report yet';
@@ -100,7 +103,8 @@ export function ConnectionTile({minutes,live,sampleMode}) {
 
 export function FeedTile({trip,monitor,sampleMode}) {
   const live=trip?.journey?.arrival;
-  const value=sampleMode?'—':Number.isFinite(trip?.stale_min)?`${trip.stale_min}`:'—';
+  const scheduledOnly=trip?.scheduledOnly||trip?.source?.toLowerCase().includes('scheduled');
+  const value=sampleMode||scheduledOnly?'—':Number.isFinite(trip?.stale_min)?`${trip.stale_min}`:'—';
   const caption=sampleMode?freshnessLabel(trip,monitor,true):freshnessLabel(trip,monitor,false);
   return <article className="bento-tile metric-tile feed-tile" data-slot="n" data-bento-tile>
     <div className="tile-head"><p className="tile-title">Feed freshness</p>

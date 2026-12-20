@@ -14,8 +14,8 @@ export function addDays(date,days) {
   return d.toISOString().slice(0,10);
 }
 
-function originDate(stationDate,train) {
-  const day=Number(train.day_num);
+function originDate(stationDate,train,kind) {
+  const day=Number(train[`${kind}_day_num`]??train.day_num);
   return Number.isInteger(day)&&day>=1?addDays(stationDate,1-day):stationDate;
 }
 
@@ -29,7 +29,8 @@ export function journeyTimes(settings,first,second) {
   const secondArrival=clockMinutes(second.arr_time);
   const crossesMidnight=secondArrival!==null&&dep<secondArrival?1:0;
   return {arrival:midnight+arr,departure:midnight+dep+depDay*1440,
-    firstDate:originDate(settings.date,first),secondDate:originDate(addDays(settings.date,depDay-crossesMidnight),second)};
+    firstDate:originDate(settings.date,first,'arr'),
+    secondDate:originDate(addDays(settings.date,depDay-crossesMidnight),second,'dep')};
 }
 
 function numeric(value) {

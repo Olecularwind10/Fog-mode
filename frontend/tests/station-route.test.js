@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {previewRoute,previewRisk} from '../src/commuter/route.js';
+import {previewRoute,previewRisk,previewScheduledRisk} from '../src/commuter/route.js';
+import {estimatedBuffer} from '../src/commuter/liveDecision.js';
 
 const {stations}=JSON.parse(readFileSync(new URL('../../data/demo_station_graphs.json',import.meta.url),'utf8'));
 for (const graph of stations) {
@@ -17,3 +18,12 @@ for (const graph of stations) {
     assert.ok(risk.p_miss>=0 && risk.p_miss<=1);
   });
 }
+
+test('scheduled timetable data still produces a clearly marked, non-live risk estimate',()=>{
+  const settings={fromPf:'',toPf:'',profile:'light',familiar:false,sensitivity:'balanced'};
+  const buffer=estimatedBuffer(settings.fromPf,settings.toPf,settings.profile,settings.familiar);
+  const estimate=previewScheduledRisk(buffer,settings,{arr_time:'18:12'},{dep_time:'18:30'});
+  assert.ok(Number.isFinite(estimate.p_miss));
+  assert.equal(estimate.scheduledOnly,true);
+  assert.match(estimate.source,/assumes on-time arrival/);
+});
