@@ -35,7 +35,7 @@ function App() {
     persistBentoTheme(theme);
   },[theme]);
   useBentoMotion(contentRef,`${motionKey}:${theme.palette}:${theme.mode}`);
-  const [section,setSection]=useState('overview');
+  const [section,setSection]=useState('setup');
   const [savedJourney]=useState(()=>{try{return readJourney(window.localStorage)}catch{return null}});
   const [settings,setSettings]=useState(()=>({
     ...stationSettings('DR'), fromPosition:'middle',toPosition:'middle',
