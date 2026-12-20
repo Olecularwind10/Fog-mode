@@ -32,9 +32,9 @@ function UnmappedTransfer({code,fromPf,toPf,profile,familiar}) {
   </section>;
 }
 
-export function StationMapBridge({ run, stationCode, profile, journeyMap, mapSource='scenario', onMapSourceChange }) {
+export function StationMapBridge({ run, stationCode, profile, journeyMap, belowTransfer=null }) {
   if (!run) return null;
-  const useJourney=mapSource==='journey'&&Boolean(journeyMap);
+  const useJourney=Boolean(journeyMap);
   const route=useJourney?journeyMap.route:run.walk_route;
   const code=useJourney?journeyMap.stationCode:stationCode||route?.station_code||run.transfer_station;
   const name=useJourney?journeyMap.stationName:route?.station_name||code;
@@ -56,18 +56,16 @@ export function StationMapBridge({ run, stationCode, profile, journeyMap, mapSou
     toPosition: useJourney?journeyMap.toPosition:"front",
   };
   const routeMap=route?.nodes&&!route.is_fallback_heuristic?<StationMap graph={graph} route={route} settings={settings} update={()=>{}}
-    readOnly className="bento-tile station-map replay-route-map" tileSlot="e" tileLabel={useJourney?`Journey · ${journeyMap.profile}`:`Replay · ${profile}`} stationImageUrl={false}/>:
+    readOnly className="bento-tile station-map replay-route-map" tileSlot="e" tileLabel={useJourney?`Journey · ${journeyMap.profile}`:`Replay · ${profile}`} description="This estimates the walk between your arrival and departure platforms. The figures below show distance and time." stationImageUrl={false}/>:
     <UnmappedTransfer code={code} fromPf={fromPf} toPf={toPf}
       profile={useJourney?journeyMap.profile:profile} familiar={useJourney?(journeyMap.familiar??true):true}/>;
   return <div className="replay-station-pair">
-    {routeMap}
+    <div className="replay-transfer-stack">
+      {routeMap}
+      {belowTransfer}
+    </div>
     <section className="bento-tile replay-reference-map" data-slot="c" data-bento-tile>
       <div className="panel-head"><div><h2>Station reference map</h2><p>{graph.station_name} · {code}</p></div></div>
-      {journeyMap&&<label className="reference-map-source">Map source
-        <select value={useJourney?'journey':'scenario'} onChange={e=>onMapSourceChange?.(e.target.value)}>
-          <option value="journey">Selected journey</option><option value="scenario">Replay scenario</option>
-        </select>
-      </label>}
       <small>{useJourney?'Showing the selected journey’s station.':'Showing the replay scenario’s station.'}</small>
       {stationImageUrl?<a className="reference-map-image" href={stationImageUrl} target="_blank" rel="noreferrer"
         aria-label={`Open full map for ${graph.station_name}`}>

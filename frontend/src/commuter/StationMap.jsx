@@ -2,7 +2,7 @@ import React from 'react';
 import {Footprints, Map, Ruler} from 'lucide-react';
 import {getStationImage} from '../replay/stationImages';
 
-export function StationMap({graph,route,settings:s,update,error,readOnly=false,className='panel station-map',tileSlot,tileLabel,title,stationImageUrl}) {
+export function StationMap({graph,route,settings:s,update,error,readOnly=false,showControls=true,className='panel station-map',tileSlot,tileLabel,title,description,stationImageUrl}) {
   const resolvedImageUrl=stationImageUrl??getStationImage(graph?.station_code,graph?.station_name);
   const nodes=Object.fromEntries((route?.nodes??[]).map(n=>[n.id,n]));
   const active=new Set(route?.shortest_path_edges??[]);
@@ -21,7 +21,8 @@ export function StationMap({graph,route,settings:s,update,error,readOnly=false,c
     <div className="panel-head"><div className="panel-icon"><Map size={20}/></div>
       <div><h2>{title||'Station transfer map'}</h2><p>{graph.station_name} · {graph.station_code}</p></div>
       {tileLabel&&<span className="data-chip">{tileLabel}</span>}</div>
-    <div className="map-controls-wrap">{controls('Arrival','fromPf','fromPosition')}{controls('Departure','toPf','toPosition')}</div>
+    {description&&<p className="map-description">{description}</p>}
+    {showControls&&<div className="map-controls-wrap">{controls('Arrival','fromPf','fromPosition')}{controls('Departure','toPf','toPosition')}</div>}
     <div className="map-drawing">
       {route?.is_fallback_heuristic||!route?<p className="map-notice">No mapped route for this selection.</p>:
       <svg viewBox={'0 0 '+view.width+' '+view.height} role="img" aria-label="Illustrative platform transfer route">

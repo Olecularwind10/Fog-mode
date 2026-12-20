@@ -71,7 +71,7 @@ export function UncertaintyChart({ fogResults, cursor, cutoff, onCursor }) {
 
   return (
     <section className="chart-panel bento-tile w2 h2" data-slot="d" data-bento-tile>
-      <h2>Arrival uncertainty and miss probability</h2>
+      <div className="replay-box-intro"><h2>Arrival outlook</h2><p>See how the arrival estimate and chance of missing the connection change over time. Shaded areas mark uncertainty.</p></div>
       <div className="chart-scroll" role="img" aria-label="Replay uncertainty and P_miss chart">
         <div className="uncertainty-chart">
           <ResponsiveContainer width="100%" height="100%">

@@ -4,6 +4,7 @@ export function ScenarioControls({ scenarios, scenarioId, onScenario, profiles, 
   const pollCount = playback.pollCount;
   return (
     <section className="replay-controls bento-tile w4" data-slot="k" data-bento-tile>
+      <div className="replay-box-intro"><h2>Replay controls</h2><p>Choose a situation and traveller type, then play the updates one at a time.</p></div>
       <div className="replay-tabs" role="tablist" aria-label="Replay scenarios">
         {scenarios.map((scenario) => (
           <button key={scenario.scenario_id} type="button" role="tab" aria-selected={scenarioId === scenario.scenario_id}

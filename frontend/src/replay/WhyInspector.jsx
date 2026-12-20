@@ -9,7 +9,8 @@ export function WhyInspector({ run, fogResults, naiveResults, cursor, onCursor }
   const route = run.walk_route;
   const istClock = fog.clock_label ? `${fog.clock_label} IST` : "IST unavailable";
   return (
-    <section className="inspector bento-tile h2" data-slot="f" data-bento-tile>
+    <section className="inspector bento-tile w2" data-slot="f" data-bento-tile>
+      <div className="replay-box-intro"><h2>Why this decision?</h2><p>A plain explanation of the selected update and the numbers behind it.</p></div>
       <div className="inspector-head"><span>Poll #{fog.poll_index}</span><b title="Replay scenario clock">{istClock}</b><span className={"decision " + (fog.decision || "").toLowerCase()}>{fog.decision}</span></div>
       <div className="comparison"><div><small>Fog Mode</small><b>{fog.state}</b></div><div><small>Naive rule</small><b>{naive?.alert_state}</b></div></div>
       <p className="reason">{fog.why}</p>

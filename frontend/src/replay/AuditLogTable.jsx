@@ -17,7 +17,8 @@ export function AuditLogTable({ fogResults, naiveResults, cursor, onCursor }) {
   };
   return (
     <section className="audit bento-tile w4" data-slot="k" data-bento-tile>
-      <div className="audit-head"><h2>TripEvents audit log</h2><button type="button" onClick={download}>Download audit JSON</button></div>
+      <div className="audit-head"><h2>Replay update log</h2><button type="button" onClick={download}>Download audit JSON</button></div>
+      <p className="box-explainer">Every check made during the replay. Select a row to inspect that moment above.</p>
       <div className="filter-pills">{["All","Sent","Suppressed","Stale"].map((item) => <button type="button" key={item}
         className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>)}</div>
       <div className="audit-scroll"><table><thead><tr><th>Poll</th><th>Time</th><th>Delay</th><th>Stale</th><th>±σeff</th><th>P_miss</th><th>State</th><th>Decision</th><th>Naive</th></tr></thead>
