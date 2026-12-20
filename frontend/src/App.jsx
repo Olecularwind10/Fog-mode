@@ -5,7 +5,8 @@ import {createTrip, getTrip, getMap, isLive} from './api';
 import {TripForm, AlertSettings} from './commuter/Forms';
 import {BentoDashboard} from './commuter/BentoDashboard';
 import {stations, stationSettings} from './commuter/data';
-import {previewRoute, previewRisk} from './commuter/route';
+import {estimatedBuffer} from './commuter/liveDecision';
+import {previewRoute, previewRisk, previewScheduledRisk} from './commuter/route';
 import {useLokoMonitor} from './commuter/useLokoMonitor';
 import {readJourney, writeJourney} from './commuter/journeyStorage';
 import {istDate} from './replay/lokoApi';
@@ -34,7 +35,7 @@ function App() {
     persistBentoTheme(theme);
   },[theme]);
   useBentoMotion(contentRef,`${motionKey}:${theme.palette}:${theme.mode}`);
-  const [section,setSection]=useState('overview');
+  const [section,setSection]=useState('setup');
   const [savedJourney]=useState(()=>{try{return readJourney(window.localStorage)}catch{return null}});
   const [settings,setSettings]=useState(()=>({
     ...stationSettings('DR'), fromPosition:'middle',toPosition:'middle',
@@ -71,7 +72,20 @@ function App() {
   const activeGap=liveGap??gap;
   const valid=Boolean(selected&&activeGap>=15&&activeGap<=720);
   const demoTrip=useMemo(()=>valid?previewRisk(localMap,settings,first,second):null,[localMap,settings,first,second,valid]);
-  const dashboardTrip=hub?.remote?loko.trip:trip||demoTrip;
+  const scheduledFallback=useMemo(()=>{
+    if(!hub?.remote||!valid||loko.trip)return null;
+    const buffer=localMap||estimatedBuffer(settings.fromPf,settings.toPf,settings.profile,settings.familiar);
+    return previewScheduledRisk(buffer,settings,first,second);
+  },[hub?.remote,valid,loko.trip,localMap,settings,first,second]);
+  const dashboardTrip=hub?.remote?loko.trip||scheduledFallback:trip||demoTrip;
+  const scheduledOnlyProbability=dashboardTrip?.scheduledOnly||
+    dashboardTrip?.source?.toLowerCase().includes('scheduled');
+  const connectionMode=hub?.remote
+    ?{label:scheduledOnlyProbability?'Scheduled estimate':loko.trip?.feed_stale?'Loko stale':
+      loko.trip?'Loko live':loko.loading?'Checking Loko':'Loko unavailable',
+    state:scheduledOnlyProbability?'sample':loko.trip?.feed_stale?'sample':
+      loko.trip?'live':loko.loading?'api':'sample'}
+    :{label:isLive?'API connected':'Sample data',state:isLive?'api':'sample'};
   const sampleMode=!hub?.remote&&!trip;
   const sourceLabel=hub?.remote?'LOKO LIVE':trip?'AWS API':'SAMPLE DATA';
   useEffect(()=>{
@@ -171,8 +185,8 @@ function App() {
       {nav.map(([id,Icon,label])=><button key={id} className={section===id?'active':''}
         aria-current={section===id?'page':undefined} onClick={()=>{navigate(id);setMotionKey(value=>value+1)}}>
         <Icon size={16}/>{label}</button>)}
-      <span className={`connection-mode ${hub?.remote?'live':isLive?'api':'sample'}`}>
-        <i/>{hub?.remote?'Loko live':isLive?'API connected':'Sample data'}
+      <span className={`connection-mode ${connectionMode.state}`}>
+        <i/>{connectionMode.label}
       </span>
     </nav>
     <main className="content" ref={contentRef}>

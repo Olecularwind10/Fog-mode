@@ -56,7 +56,7 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,liv
     first:{name:'',loading:false,error:''},
     second:{name:'',loading:false,error:''}
   });
-  const [trainResults,setTrainResults]=useState({arrival:[],departure:[]});
+  const [trainResults,setTrainResults]=useState({arrival:[],departure:[],source:''});
   const [trainSearching,setTrainSearching]=useState('');
 
   useEffect(()=>{
@@ -96,13 +96,13 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,liv
 
   useEffect(()=>{
     if(!hub || !hub.remote) {
-      setTrainResults({arrival:[],departure:[]});
+      setTrainResults({arrival:[],departure:[],source:''});
       return;
     }
     let active=true;
     setTrainSearching('Loading timetable…');
-    setTrainResults({arrival:[],departure:[]});
-    fetchLokoStationSchedule(hub.code).then(response=>{
+    setTrainResults({arrival:[],departure:[],source:''});
+    fetchLokoStationSchedule(hub.code,s.date).then(response=>{
       if(!active)return;
       const trains=(response.trains||[]).map(train=>({
         no:String(train.train_number),
@@ -118,7 +118,8 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,liv
       }));
       const results={
         arrival:trains.filter(train=>parseTime(arrivalTime(train))!==null),
-        departure:trains.filter(train=>parseTime(departureTime(train))!==null)
+        departure:trains.filter(train=>parseTime(departureTime(train))!==null),
+        source:response.source||'loko'
       };
       setTrainResults(results);
       onScheduleLoaded?.({
@@ -130,7 +131,7 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,liv
       setTrainSearching('');
     }).catch(error=>{if(active)setTrainSearching(error.message)});
     return ()=>{active=false};
-  },[hub?.code,hub?.remote]);
+  },[hub?.code,hub?.remote,s.date]);
 
   const arrivals=hub?.remote?trainResults.arrival:hub?.trains||[];
   const departures=hub?.remote?trainResults.departure:hub?.trains||[];
@@ -272,7 +273,7 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,liv
         {trainInput('second','Train 2 · departure',second,departures)}
       </div>
       <div className="form-note">{hub?.remote&&trainSearching==='Loading timetable…'?'Loading station timetable…':hub?.remote&&trainSearching?'Station timetable unavailable: '+trainSearching:
-        `${liveJourney?.arrival?.estimatedAt!=null?'Est. ':'Scheduled '}${liveJourney?.arrival?.estimatedAt!=null?formatLiveClock(liveJourney.arrival.estimatedAt):arrivalTime(first)||'—'} · PF ${liveJourney?.arrival?.platform||first?.pf||'—'}  →  ${liveJourney?.departure?.estimatedAt!=null?'Est. ':'Scheduled '}${liveJourney?.departure?.estimatedAt!=null?formatLiveClock(liveJourney.departure.estimatedAt):departureTime(second)||'—'}${second&&first&&parseTime(departureTime(second))<=parseTime(arrivalTime(first))?' (+1 day)':''} · PF ${liveJourney?.departure?.platform||second?.pf||'—'}${liveLoading?' · Checking live estimates…':liveError?' · Scheduled times (live unavailable)':''}`}</div>
+        `${liveJourney?.arrival?.estimatedAt!=null?'Est. ':'Scheduled '}${liveJourney?.arrival?.estimatedAt!=null?formatLiveClock(liveJourney.arrival.estimatedAt):arrivalTime(first)||'—'} · PF ${liveJourney?.arrival?.platform||first?.pf||'—'}  →  ${liveJourney?.departure?.estimatedAt!=null?'Est. ':'Scheduled '}${liveJourney?.departure?.estimatedAt!=null?formatLiveClock(liveJourney.departure.estimatedAt):departureTime(second)||'—'}${second&&first&&parseTime(departureTime(second))<=parseTime(arrivalTime(first))?' (+1 day)':''} · PF ${liveJourney?.departure?.platform||second?.pf||'—'}${liveLoading?' · Checking live estimates…':liveError?' · Scheduled times (live unavailable)':''}${trainResults.source==='offline'?' · Offline timetable (scheduled only)':''}`}</div>
       {liveError&&<div className="form-note" role="status">Live status update: {liveError} <button type="button" className="secondary" onClick={onRefreshLive}>Refresh live times</button></div>}
       {departureDeparted&&<div className="error" role="alert">Train 2 has already departed {hub?.name||hub?.code}. Choose another departure.</div>}
       {!valid&&!departureDeparted&&<div className="error">{displayedGap===null?'Select two trains with a known connection time.':`These times leave ${Math.round(displayedGap)} minutes to transfer. Allow at least 15 minutes and no more than 12 hours.`}</div>}
