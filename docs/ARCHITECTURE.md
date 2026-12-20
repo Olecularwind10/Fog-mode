@@ -60,4 +60,4 @@ No EC2, Docker, NAT, or Fargate is required for the MVP.
 | `POST /trips` | Register a commuter trip | Implemented in P3 API wrapper contract; live P2 pending |
 | `GET /trips/{trip_id}` | Fetch live state | Implemented in P3 API wrapper contract |
 | `GET /stations/{station_code}/map` | Profile-aware station route | P1 function contract available |
-| `POST /replay/run` | Run a P1 replay trace | P1 `run_replay()` available; P2 HTTP binding pending |
+| `POST /replay/run` | Run a P1 replay trace | P1 engine and SAM ReplayRunFunction route are present; deploy verification remains |

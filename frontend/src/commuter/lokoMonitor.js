@@ -1,4 +1,4 @@
-import {fetchLokoTrainStatus, getLokoStop} from '../replay/lokoApi.js';
+import {fetchLokoStationLive, fetchLokoTrainStatus, getLokoStop} from '../replay/lokoApi.js';
 import {estimatedBuffer, evaluateLivePoll} from './liveDecision.js';
 
 export function clockMinutes(value) {
@@ -38,6 +38,34 @@ function numeric(value) {
   return Number.isFinite(n)?n:null;
 }
 
+function stationArrival(response,trainNo,scheduledAt) {
+  const entry=response?.trains?.find(train=>
+    String(train.number||train.live_data?.train_no||'')===String(trainNo));
+  const live=entry?.live_data;
+  const feedScheduledAt=Date.parse(live?.scheduled_arrival||'');
+  const updatedAt=Date.parse(live?.last_update_isodate||'');
+  if(!live||live.cancelled||!Number.isFinite(feedScheduledAt)||!Number.isFinite(updatedAt)||
+    Math.abs(feedScheduledAt-scheduledAt)>2*60000)return null;
+  const match=String(live.actArr||'').match(/^(\d{1,2}):(\d{2}),\s*(\d{1,2})\s+([A-Za-z]{3})(?:\s+(\d{4}))?$/);
+  if(!match)return null;
+  const months={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  const month=months[match[4]];
+  if(month===undefined)return null;
+  const localParts=new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Asia/Kolkata',year:'numeric'
+  }).formatToParts(scheduledAt);
+  const scheduledYear=Number(localParts.find(part=>part.type==='year')?.value);
+  const years=match[5]?[Number(match[5])]:[scheduledYear-1,scheduledYear,scheduledYear+1];
+  const candidates=years.map(year=>Date.parse(
+    `${year}-${String(month+1).padStart(2,'0')}-${String(Number(match[3])).padStart(2,'0')}T${String(Number(match[1])).padStart(2,'0')}:${match[2]}:00+05:30`
+  )).filter(Number.isFinite);
+  if(!candidates.length)return null;
+  const estimatedAt=candidates.sort((a,b)=>Math.abs(a-scheduledAt)-Math.abs(b-scheduledAt))[0];
+  return {estimatedAt,updatedAt,delay:(estimatedAt-scheduledAt)/60000,
+    platform:live.platform?String(live.platform):null,
+    status:'running',arrived:Boolean(live.arrived),departed:Boolean(live.departed)};
+}
+
 export function readRun(response,station,kind,scheduledMinute) {
   if(!response||response.error||response.success===false)
     throw new Error(String(response?.error||'No live train status was returned for this service date.').replace(/\bLoko\b/gi,'Live data'));
@@ -48,8 +76,6 @@ export function readRun(response,station,kind,scheduledMinute) {
   const scheduled=numeric(stop[`sch_${kind}_tm`]);
   if(scheduled!==null&&Math.abs(scheduled/60-scheduledMinute)>2)
     throw new Error('A different service date or timetable was returned at this station.');
-  if(kind==='departure'&&(stop.departed===true||stop.departed===1))
-    throw new Error('Train 2 has already departed the transfer station.');
   let delay=numeric(stop[`delay_in_${kind}`]);
   if(delay===null) {
     const actual=numeric(stop[`actual_${kind}_tm`]);
@@ -59,21 +85,40 @@ export function readRun(response,station,kind,scheduledMinute) {
   if(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(updated))updated+='+05:30';
   const timestamp=Date.parse(updated);
   return {status,stop,delay,updatedAt:Number.isFinite(timestamp)?timestamp:null,
+    arrived:stop.arrived===true||stop.arrived===1,
+    departed:stop.departed===true||stop.departed===1,
     platform:stop.platform?String(stop.platform):null};
 }
 
 export async function fetchMonitorSample(settings,first,second) {
   const times=journeyTimes(settings,first,second);
   if(!times)throw new Error('The selected timetable is incomplete.');
-  // One foreground request per selected run. Loko caches status for one minute.
-  const results=await Promise.allSettled([
-    fetchLokoTrainStatus(first.no,times.firstDate),fetchLokoTrainStatus(second.no,times.secondDate)
+  const [incomingResult,outgoingResult,stationResult]=await Promise.allSettled([
+    fetchLokoTrainStatus(first.no,times.firstDate),
+    fetchLokoTrainStatus(second.no,times.secondDate),
+    fetchLokoStationLive(settings.station,'',6)
   ]);
-  const runs=results.map((result,i)=>{
-    if(result.status==='rejected')throw result.reason;
-    return readRun(result.value,settings.station,i?'departure':'arrival',i?times.departure:times.arrival);
-  });
-  return {times,incoming:runs[0],outgoing:runs[1]};
+  let incoming=null,outgoing=null;
+  const errors={};
+  if(incomingResult.status==='fulfilled') {
+    try {incoming=readRun(incomingResult.value,settings.station,'arrival',times.arrival)}
+    catch(error) {errors.incoming=error.message}
+  } else errors.incoming=incomingResult.reason?.message||'Live status unavailable.';
+  if(outgoingResult.status==='fulfilled') {
+    try {outgoing=readRun(outgoingResult.value,settings.station,'departure',times.departure)}
+    catch(error) {errors.outgoing=error.message}
+  } else errors.outgoing=outgoingResult.reason?.message||'Live status unavailable.';
+  if(stationResult.status==='fulfilled') {
+    const live=stationArrival(stationResult.value,first.no,times.arrival*60000);
+    if(live&&(!incoming||incoming.updatedAt===null||live.updatedAt>incoming.updatedAt)) {
+      incoming={...live,stop:null};
+      delete errors.incoming;
+    }
+  }
+  if(!incoming)throw new Error(errors.incoming||'Live arrival data is unavailable.');
+  if(!outgoing)outgoing={status:'unknown',stop:null,delay:null,updatedAt:null,
+    arrived:false,departed:false,platform:null};
+  return {times,incoming,outgoing,errors};
 }
 
 export function evaluateSample(sample,settings,route,now,previous,isNewUpdate=true) {
@@ -84,7 +129,8 @@ export function evaluateSample(sample,settings,route,now,previous,isNewUpdate=tr
     estimatedBuffer(from,to,settings.profile,settings.familiar);
   const confirmed=['running','end'].includes(incoming.status)&&incoming.delay!==null;
   const outgoingFresh=outgoing.updatedAt!=null&&now-outgoing.updatedAt<5*60000;
-  const departureDelay=outgoing.status==='running'&&outgoingFresh&&outgoing.delay!==null?outgoing.delay:0;
+  const outgoingLive=['running','end'].includes(outgoing.status)||outgoing.departed;
+  const departureDelay=outgoingLive&&outgoingFresh&&outgoing.delay!==null?outgoing.delay:0;
   const stale=incoming.updatedAt===null?null:Math.max(0,(now-incoming.updatedAt)/60000);
   // A timetable/ETA without a confirmed live delay remains explicitly an estimate.
   const delay=confirmed?incoming.delay:(previous?.last_confirmed_delay_min??0);
@@ -94,15 +140,18 @@ export function evaluateSample(sample,settings,route,now,previous,isNewUpdate=tr
     sensitivity:settings.sensitivity,prev_state:previous});
   const next=result.next_poll_min;
   return {...result,source:confirmed&&stale!==null?'Live estimate':'Scheduled / unverified estimate',
+    errors:sample.errors||{},
     feed_stale:result.feed_stale||stale===null,platforms:[from,to],departure_delay_min:departureDelay,
-    departure_estimate_stale:outgoing.status==='running'&&outgoing.delay!==null&&!outgoingFresh,
+    departure_estimate_stale:outgoingLive&&outgoing.delay!==null&&!outgoingFresh,
     journey:{
       arrival:{scheduledAt:times.arrival*60000,estimatedAt:confirmed?(times.arrival+delay)*60000:null,
         platform:incoming.platform,delay:confirmed?delay:null,updatedAt:incoming.updatedAt,
+        status:incoming.status,arrived:incoming.arrived,departed:incoming.departed,
         stale:incoming.updatedAt==null||now-incoming.updatedAt>=5*60000},
       departure:{scheduledAt:times.departure*60000,
-        estimatedAt:outgoing.status==='running'&&outgoing.delay!==null?(times.departure+outgoing.delay)*60000:null,
-        platform:outgoing.platform,delay:outgoing.status==='running'?outgoing.delay:null,
+        estimatedAt:outgoingLive&&outgoing.delay!==null?(times.departure+outgoing.delay)*60000:null,
+        platform:outgoing.platform,delay:outgoingLive?outgoing.delay:null,
+        status:outgoing.status,arrived:outgoing.arrived,departed:outgoing.departed,
         updatedAt:outgoing.updatedAt,stale:!outgoingFresh}
     },
     platform_changed:from&&to&&(String(from)!==String(settings.fromPf)||String(to)!==String(settings.toPf)),

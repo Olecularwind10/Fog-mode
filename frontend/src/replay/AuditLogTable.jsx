@@ -16,7 +16,7 @@ export function AuditLogTable({ fogResults, naiveResults, cursor, onCursor }) {
     URL.revokeObjectURL(url);
   };
   return (
-    <section className="audit panel">
+    <section className="audit bento-tile w4" data-slot="k" data-bento-tile>
       <div className="audit-head"><h2>TripEvents audit log</h2><button type="button" onClick={download}>Download audit JSON</button></div>
       <div className="filter-pills">{["All","Sent","Suppressed","Stale"].map((item) => <button type="button" key={item}
         className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>)}</div>

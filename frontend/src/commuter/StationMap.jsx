@@ -1,23 +1,24 @@
 import React from 'react';
 import {Footprints, Map, Ruler} from 'lucide-react';
 
-export function StationMap({graph,route,settings:s,update,error}) {
+export function StationMap({graph,route,settings:s,update,error,readOnly=false,className='panel station-map',tileSlot,tileLabel,title}) {
   const nodes=Object.fromEntries((route?.nodes??[]).map(n=>[n.id,n]));
   const active=new Set(route?.shortest_path_edges??[]);
   const dimmed=new Set(route?.dimmed_edge_ids??[]);
   const view=route?.svg_viewbox??graph.svg_viewbox??{width:920,height:420};
   const path=(a,b)=>'M '+a.x+' '+a.y+' L '+b.x+' '+b.y;
   const controls=(prefix,pfKey,posKey)=> <div className="map-controls">
-    <label>{prefix} platform<select value={s[pfKey]} onChange={e=>update({[pfKey]:e.target.value})}>
+    <label>{prefix} platform<select value={s[pfKey]} disabled={readOnly} onChange={e=>update({[pfKey]:e.target.value})}>
       {graph.platforms.map(p=><option key={p} value={p}>PF {p}</option>)}
     </select></label>
-    <label>{prefix} coach position<select value={s[posKey]} onChange={e=>update({[posKey]:e.target.value})}>
+    <label>{prefix} coach position<select value={s[posKey]} disabled={readOnly} onChange={e=>update({[posKey]:e.target.value})}>
       {['front','middle','rear'].map(p=><option key={p} value={p}>{p[0].toUpperCase()+p.slice(1)}</option>)}
     </select></label>
   </div>;
-  return <section className="panel station-map">
+  return <section className={className} data-slot={tileSlot} data-bento-tile={tileSlot?'':undefined}>
     <div className="panel-head"><div className="panel-icon"><Map size={20}/></div>
-      <div><h2>Station transfer map</h2><p>{graph.station_name} · {graph.station_code}</p></div></div>
+      <div><h2>{title||'Station transfer map'}</h2><p>{graph.station_name} · {graph.station_code}</p></div>
+      {tileLabel&&<span className="data-chip">{tileLabel}</span>}</div>
     <div className="map-controls-wrap">{controls('Arrival','fromPf','fromPosition')}{controls('Departure','toPf','toPosition')}</div>
     <div className="map-drawing">
       {route?.is_fallback_heuristic||!route?<p className="map-notice">No mapped route for this selection.</p>:

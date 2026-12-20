@@ -10,11 +10,30 @@ function parseTime(value) {
 }
 
 function arrivalTime(train) {
+  if (train?.remote) return train.arr_time || '';
   return train?.arr_time || train?.time || '';
 }
 
 function departureTime(train) {
+  if (train?.remote) return train.dep_time || '';
   return train?.dep_time || train?.time || '';
+}
+
+function formatLiveClock(timestamp) {
+  if (!Number.isFinite(timestamp)) return '';
+  return new Intl.DateTimeFormat('en-GB',{
+    timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+  }).format(timestamp);
+}
+
+function liveStatusText(live,leg,station) {
+  if(!live?.status)return '';
+  if(live.departed)return `Departed from ${station}`;
+  if(live.arrived)return `Arrived at ${station}`;
+  if(live.status==='running')return leg==='second'?`Running · not departed from ${station}`:'Running';
+  if(live.status==='not_started')return 'Not started';
+  if(live.status==='end')return 'Service completed';
+  return '';
 }
 
 function normalizeTrainResults(results) {
@@ -26,7 +45,7 @@ function normalizeTrainResults(results) {
   });
 }
 
-export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onStationSelect,onScheduleLoaded,onRequestLiveSchedule}) {
+export function TripForm({settings:s,update,hub,first,second,valid,save,busy,liveJourney,liveLoading,liveError,departureDeparted,onRefreshLive,onStationSelect,onScheduleLoaded,onRequestLiveSchedule}) {
   const [stationQuery,setStationQuery]=useState(hub?.name || '');
   const [stationResults,setStationResults]=useState([]);
   const [stationSearchActive,setStationSearchActive]=useState(false);
@@ -90,7 +109,6 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
         name:train.train_name||String(train.train_number),
         arr_time:train.arr_time||'',
         dep_time:train.dep_time||'',
-        time:train.dep_time||train.arr_time||'',
         pf:train.platform||'—',
         day_num:train.day_num,
         runs_on:train.runs_on,
@@ -116,6 +134,15 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
 
   const arrivals=hub?.remote?trainResults.arrival:hub?.trains||[];
   const departures=hub?.remote?trainResults.departure:hub?.trains||[];
+  const liveArrival=liveJourney?.arrival?.estimatedAt;
+  const liveDeparture=liveJourney?.departure?.estimatedAt;
+  const liveGap=Number.isFinite(liveArrival)&&Number.isFinite(liveDeparture)
+    ?(liveDeparture-liveArrival)/60000:null;
+  const scheduledArrival=parseTime(arrivalTime(first));
+  const scheduledDeparture=parseTime(departureTime(second));
+  const scheduledGap=scheduledArrival===null||scheduledDeparture===null?null:
+    (scheduledDeparture>scheduledArrival?scheduledDeparture-scheduledArrival:scheduledDeparture+1440-scheduledArrival);
+  const displayedGap=liveGap??scheduledGap;
   const localMatches=stationSearchActive&&stationQuery.trim().length>=2
     ?stations.filter(st=>st.name.toLowerCase().includes(stationQuery.trim().toLowerCase())||st.code.toLowerCase().includes(stationQuery.trim().toLowerCase()))
     :[];
@@ -138,6 +165,13 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
     const number=trainNumbers[key]||selected?.no||'';
     const matched=options.find(train=>train.no===number);
     const name=matched?.name||(selected?.no===number?selected.name:'')||lookup.name;
+    const live=liveJourney?.[key==='first'?'arrival':'departure'];
+    const scheduled=key==='first'?arrivalTime(matched):departureTime(matched);
+    const estimated=live?.estimatedAt!==null&&live?.estimatedAt!==undefined;
+    const shownTime=estimated?formatLiveClock(live.estimatedAt):scheduled;
+    const actual=key==='first'?live?.arrived:live?.departed;
+    const timeLabel=actual?'Actual':estimated?(live.stale?'Last est.':'Est.'):'Scheduled';
+    const statusText=liveStatusText(live,key,hub?.name||hub?.code||'the station');
     return <label key={key}>{label}
       <input type="text" inputMode="numeric" autoComplete="off" maxLength="6"
         placeholder="Enter train number" value={number}
@@ -152,8 +186,13 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
         }}/>
       {lookup.loading&&<small>Looking up train number…</small>}
       {name&&<span className="train-lookup-result"><b>{name}</b>
-        {matched&&<small>{key==='first'?'Arrival':'Departure'} {key==='first'?arrivalTime(matched):departureTime(matched)} · PF {matched.pf||'—'}</small>}
-        {!matched&&lookup.name&&<small className="search-error">Train found, but not scheduled at {hub?.name||hub?.code}.</small>}
+        {matched&&<small>{timeLabel} {shownTime||'—'} · PF {live?.platform||matched.pf||'—'}
+          {estimated&&<span className="leg-schedule">Scheduled {scheduled||'—'} · {live.delay>0?'+':''}{live.delay??'—'} min</span>}
+          {statusText&&<span className="leg-schedule">{statusText}{live.updatedAt?` · Updated ${formatLiveClock(live.updatedAt)} IST`:''}</span>}
+          {!estimated&&liveLoading&&<span className="leg-schedule">Checking live estimate…</span>}
+          {!estimated&&!liveLoading&&liveError&&<span className="leg-schedule">Live estimate unavailable; scheduled time shown.</span>}
+        </small>}
+        {!matched&&lookup.name&&<small className="search-error">Train found, but no scheduled {key==='first'?'arrival at':'departure from'} {hub?.name||hub?.code}.</small>}
       </span>}
       {!lookup.loading&&lookup.error&&<small className="search-error">{lookup.error}</small>}
       {!lookup.loading&&!lookup.error&&number.length>=2&&!name&&<small>No train found for this number.</small>}
@@ -212,8 +251,11 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
 
   return <>
     <div className="page-heading"><div><div className="eyebrow">JOURNEY SETUP</div><h1>Plan your transfer</h1><p>Choose two services at the same junction.</p></div></div>
-    <form className="panel form-panel" onSubmit={save}>
-      <div className="panel-head"><div className="panel-icon"><Route size={20}/></div><div><h2>Two-leg journey</h2><p>Scheduled times follow your selected services.</p></div></div>
+    <form className="panel form-panel bento-tile" data-slot="n" data-bento-tile onSubmit={event=>{
+      if(departureDeparted){event.preventDefault();return}
+      save(event);
+    }}>
+      <div className="panel-head"><div className="panel-icon"><Route size={20}/></div><div><h2>Two-leg journey</h2><p>Live estimates are shown when Loko has a fresh report; scheduled times are the fallback.</p></div></div>
       <div className="fields">
         <label className="station-search-field">Transfer station
           <input type="search" value={stationQuery} placeholder="Search any station by name or code"
@@ -230,16 +272,19 @@ export function TripForm({settings:s,update,hub,first,second,valid,save,busy,onS
         {trainInput('first','Train 1 · arrival',first,arrivals)}
         {trainInput('second','Train 2 · departure',second,departures)}
       </div>
-      <div className="form-note">{hub?.remote&&trainSearching==='Loading timetable…'?'Loading station timetable…':hub?.remote&&trainSearching?'Station timetable unavailable: '+trainSearching:`Arrival ${arrivalTime(first)||'—'} · PF ${first?.pf||'—'}  →  Departure ${departureTime(second)||'—'}${second&&first&&parseTime(departureTime(second))<=parseTime(arrivalTime(first))?' (+1 day)':''} · PF ${second?.pf||'—'}`}</div>
-      {!valid&&<div className="error">Train 2 must depart 15 minutes to 12 hours after Train 1.</div>}
-      <button className="primary" disabled={busy||!valid}>Save journey <ArrowRight size={16}/></button>
+      <div className="form-note">{hub?.remote&&trainSearching==='Loading timetable…'?'Loading station timetable…':hub?.remote&&trainSearching?'Station timetable unavailable: '+trainSearching:
+        `${liveJourney?.arrival?.estimatedAt!=null?'Est. ':'Scheduled '}${liveJourney?.arrival?.estimatedAt!=null?formatLiveClock(liveJourney.arrival.estimatedAt):arrivalTime(first)||'—'} · PF ${liveJourney?.arrival?.platform||first?.pf||'—'}  →  ${liveJourney?.departure?.estimatedAt!=null?'Est. ':'Scheduled '}${liveJourney?.departure?.estimatedAt!=null?formatLiveClock(liveJourney.departure.estimatedAt):departureTime(second)||'—'}${second&&first&&parseTime(departureTime(second))<=parseTime(arrivalTime(first))?' (+1 day)':''} · PF ${liveJourney?.departure?.platform||second?.pf||'—'}${liveLoading?' · Checking live estimates…':liveError?' · Scheduled times (live unavailable)':''}`}</div>
+      {liveError&&<div className="form-note" role="status">Live status update: {liveError} <button type="button" className="secondary" onClick={onRefreshLive}>Refresh live times</button></div>}
+      {departureDeparted&&<div className="error" role="alert">Train 2 has already departed {hub?.name||hub?.code}. Choose another departure.</div>}
+      {!valid&&!departureDeparted&&<div className="error">{displayedGap===null?'Select two trains with a known connection time.':`These times leave ${Math.round(displayedGap)} minutes to transfer. Allow at least 15 minutes and no more than 12 hours.`}</div>}
+      <button className="primary" disabled={busy||!valid||departureDeparted}>Save journey <ArrowRight size={16}/></button>
     </form>
   </>;
 }
 export function AlertSettings({settings:s,update,valid,save,busy}) {
   return <>
     <div className="page-heading"><div><div className="eyebrow">NOTIFICATIONS</div><h1>Alert settings</h1><p>Choose your notification channels and sensitivity.</p></div></div>
-    <form className="panel form-panel" onSubmit={save}>
+    <form className="panel form-panel bento-tile" data-slot="n" data-bento-tile onSubmit={save}>
       <div className="panel-head"><div className="panel-icon"><Bell size={20}/></div><div><h2>Alert preferences</h2><p>Configure how you receive connection warnings.</p></div></div>
       <div className="fields">
         <label>Email address<input type="email" required placeholder="you@example.com" value={s.email} onChange={e=>update({email:e.target.value})}/></label>

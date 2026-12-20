@@ -37,6 +37,15 @@ P1 provides four real-ID scenario traces:
 
 P4 Replay fixtures are generated directly by P1 `run_replay()` and contain P1 outputs only. Set `VITE_API_BASE_URL` to use `POST /replay/run`; otherwise the UI displays `LOCAL SNAPSHOT / MOCK`.
 
+```mermaid
+flowchart LR
+  P1[P1 replay engine] --> Fixtures[Verified replay snapshots]
+  Fixtures --> Replay[Replay Lab]
+  AWS[AWS /replay/run] --> Replay
+  Replay --> Charts[Uncertainty and P_miss charts]
+  Replay --> Audit[Playback and audit trace]
+```
+
 ## Loko live data
 
 The Replay Lab and Trip overview can read [Loko API](https://loko.devh.in/docs) data.
@@ -84,6 +93,16 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for AWS services and API routes
 P1 train and scenario facts come from the pushed P1 seed data. Station graphs are explicitly illustrative. Platform assignments marked `demo_assigned` and schematic walk times are not official railway maps.
 
 No live RailRadar or other external feed is required for Replay Lab mock mode.
+Loko is accessed only through the public Loko API documented at https://loko.devh.in/docs and is used for live-context resolution, not P1/P2 replay calculations.
+RailRadar integration is optional and unofficial; it must not be presented as an NTES or official railway guarantee.
+Open-Meteo and TrainRadar references, if added, require their own source/API attribution and are not currently used by Replay Lab.
+P1 data and station-map fixtures are demo/illustrative assets, not an official railway timetable or geospatial map.
+
+## Report freshness and key limitations
+
+- NTES: this project does not claim official NTES data or NTES guarantee coverage.
+- "No fresh report" means the fresh live feed was unavailable or stale; it must not be interpreted as a safe train report.
+- Trip identity is currently limited to `(train_no, journey_start_date)`. The model does not yet distinguish every operating run, coach, PNR, or cross-date reroute edge case.
 
 ## India SMS
 

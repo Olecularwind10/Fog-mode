@@ -37,7 +37,7 @@ test('live stop data is validated and missing delays are not treated as zero',()
   assert.equal(run.delay,5);
   assert.throws(()=>readRun(response,'KOTA','arrival',200),/different service date/);
   assert.throws(()=>readRun({error:'Not running'},'KOTA','arrival',100),/Not running/);
-  assert.throws(()=>readRun({...response,days_schedule:[{...stop,departed:true}]},'KOTA','departure',100),/departed/);
+  assert.equal(readRun({...response,days_schedule:[{...stop,departed:true}]},'KOTA','departure',100).departed,true);
   assert.equal(readRun({...response,days_schedule:[{station_code:'KOTA'}]},'KOTA','arrival',100).delay,null);
 });
 
@@ -67,6 +67,17 @@ test('uses a fresh outgoing departure estimate but ignores an old one',()=>{
   assert.equal(old.journey.departure.stale,true);
 });
 
+test('exposes a departed Train 2 status with its actual live departure time',()=>{
+  const settings={fromPf:'1',toPf:'2',profile:'light',familiar:true};
+  const now=6000000;
+  const sample={times:{arrival:100,departure:130},
+    incoming:{status:'running',delay:0,updatedAt:now,platform:'1'},
+    outgoing:{status:'running',delay:16,updatedAt:now,platform:'2',departed:true}};
+  const trip=evaluateSample(sample,settings,null,now);
+  assert.equal(trip.journey.departure.departed,true);
+  assert.equal(trip.journey.departure.estimatedAt,146*60000);
+});
+
 test('fetches both origin-dated runs and updates risk from the incoming delay',async()=>{
   const settings={date:'2026-12-20',station:'KOTA',fromPf:'1',toPf:'3',profile:'light',familiar:true};
   const first={no:'12969',arr_time:'02:15',day_num:3};
@@ -74,6 +85,7 @@ test('fetches both origin-dated runs and updates risk from the incoming delay',a
   const times=journeyTimes(settings,first,second), calls=[];
   const original=globalThis.fetch;
   globalThis.fetch=async (url,options)=>{
+    if(url.endsWith('/api/v1/station/live'))return {ok:true,json:async()=>({trains:[]})};
     const body=JSON.parse(options.body); calls.push(body);
     const incoming=body.train_number===first.no;
     const kind=incoming?'arrival':'departure';
@@ -92,5 +104,32 @@ test('fetches both origin-dated runs and updates risk from the incoming delay',a
     const onTime=evaluateSample({...sample,incoming:{...sample.incoming,delay:0}},settings,null,now);
     assert.ok(delayed.p_miss>onTime.p_miss);
     assert.equal(delayed.margin_min,Number((30-12-estimatedBuffer('1','3','light',true).mu_buf_min).toFixed(2)));
+  } finally {globalThis.fetch=original}
+});
+
+test('prefers newer station arrival ETA and preserves it when Train 2 status fails',async()=>{
+  const settings={date:'2026-12-20',station:'KTST',fromPf:'1',toPf:'3',profile:'light',familiar:true};
+  const first={no:'90001',arr_time:'11:55',day_num:2};
+  const second={no:'90002',dep_time:'14:00',day_num:1};
+  const times=journeyTimes(settings,first,second);
+  const original=globalThis.fetch;
+  globalThis.fetch=async (url,options)=>{
+    if(url.endsWith('/api/v1/station/live'))return {ok:true,json:async()=>({trains:[{
+      number:first.no,live_data:{train_no:first.no,scheduled_arrival:'2026-12-20T11:55:00+05:30',
+        actArr:'13:05, 20 Dec',last_update_isodate:'2026-12-20T12:12:21+05:30',platform:'4'}
+    }]})};
+    const body=JSON.parse(options.body);
+    if(body.train_number===second.no)return {ok:true,json:async()=>({error:'No live status'})};
+    return {ok:true,json:async()=>({running_status:'running',days_schedule:[{
+      station_code:'KTST',sch_arrival_tm:times.arrival*60,
+      actual_arrival_tm:times.arrival*60+112*60,delay_in_arrival:112
+    }],lastUpdateIsoDate:'2026-12-20T12:12:00+05:30'})};
+  };
+  try {
+    const sample=await fetchMonitorSample(settings,first,second);
+    assert.equal(sample.incoming.delay,70);
+    assert.equal(sample.incoming.platform,'4');
+    assert.equal(sample.errors.outgoing,'No live status');
+    assert.equal(sample.outgoing.status,'unknown');
   } finally {globalThis.fetch=original}
 });

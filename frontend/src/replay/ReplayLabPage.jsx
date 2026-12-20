@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { replaySnapshots } from "./mockReplayData";
+import React, { useEffect, useState } from "react";
 import { runReplay, USE_MOCK } from "./replayApi";
 import { usePlayback } from "./usePlayback";
 import { ScenarioControls } from "./ScenarioControls";
@@ -16,6 +15,13 @@ const PROFILES = [
   { id: "heavy_luggage", label: "Heavy luggage" },
   { id: "senior", label: "Senior / slow pace" },
   { id: "lift_only", label: "Lift-only" },
+];
+
+const SCENARIOS = [
+  { scenario_id: "dense_fog_dropout", title: "Dense Fog + 30-Min Signal Dropout" },
+  { scenario_id: "noisy_flapping", title: "Noisy Flapping Signal (±6 min)" },
+  { scenario_id: "false_alarm_recovery", title: "False Alarm Recovery" },
+  { scenario_id: "confirmed_miss", title: "Confirmed Miss + Ranked Backups" },
 ];
 
 export function ReplayLabPage() {
@@ -55,36 +61,34 @@ export function ReplayLabPage() {
     playbackBase.speed = speed;
   }, [speed]);
 
-  const scenarios = useMemo(() => Object.values(replaySnapshots).map((profilesMap) =>
-    profilesMap.solo || Object.values(profilesMap)[0]
-  ), []);
-
   const loadOptions = (value) => {
     setScenarioId(value);
   };
 
   return (
-    <main className="replay-page">
+    <section className="replay-page">
       <header className="replay-heading">
         <div><div className="eyebrow">DECISION LAB</div><h1>Replay lab</h1><p>Compare the naive fixed-buffer rule with Fog Mode across verified P1 traces.</p></div>
       </header>
-      <ScenarioControls
-        scenarios={scenarios}
-        scenarioId={scenarioId}
-        onScenario={loadOptions}
-        profiles={PROFILES}
-        profile={profile}
-        onProfile={setProfile}
-        playback={{ ...playback, cursor: playbackBase.cursor, stepBack: playbackBase.stepBack, stepForward: playbackBase.stepForward, reset: playbackBase.reset, play: playbackBase.play, pause: playbackBase.pause, playing: playbackBase.playing }}
-        speed={speed}
-        onSpeed={(value) => { setSpeed(value); playbackBase.setSpeed(value); }}
-        source={{ live: !USE_MOCK }}
-      />
-      {loading && <section className="replay-state panel"><div className="skeleton"/>Loading replay…</section>}
-      {!loading && error && <section className="replay-state error panel"><b>Replay unavailable</b><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Retry</button></section>}
+      <div className="bento-grid replay-layout">
+        <ScenarioControls
+          scenarios={SCENARIOS}
+          scenarioId={scenarioId}
+          onScenario={loadOptions}
+          profiles={PROFILES}
+          profile={profile}
+          onProfile={setProfile}
+          playback={{ ...playback, cursor: playbackBase.cursor, stepBack: playbackBase.stepBack, stepForward: playbackBase.stepForward, reset: playbackBase.reset, play: playbackBase.play, pause: playbackBase.pause, playing: playbackBase.playing }}
+          speed={speed}
+          onSpeed={(value) => { setSpeed(value); playbackBase.setSpeed(value); }}
+          source={{ live: !USE_MOCK }}
+        />
+      {loading && <section className="replay-state bento-tile w2" data-slot="n" data-bento-tile><div className="skeleton"/>Loading replay…</section>}
+      {!loading && error && <section className="replay-state bento-tile w2" data-slot="b" data-bento-tile><b>Replay unavailable</b><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Retry</button></section>}
       {!loading && !error && run && <>
         {run.loko_live && (
-          <section className={"loko-live " + (run.loko_live.unavailable ? "unavailable" : "")}>
+          <section className={"loko-live bento-tile w2 " + (run.loko_live.unavailable ? "unavailable" : "")}
+            data-slot="a" data-bento-tile>
             <div>
               <b>Live train feed</b>
               {run.loko_live.unavailable ? (
@@ -101,7 +105,7 @@ export function ReplayLabPage() {
             <a href="https://loko.devh.in/docs" target="_blank" rel="noreferrer">API docs</a>
           </section>
         )}
-        <div className="chaos-strip">
+        <div className="chaos-strip bento-tile w2" data-slot="d" data-bento-tile>
           <span>Chaos controls</span>
           <button type="button" onClick={() => setExtraStale((value) => value ? 0 : 15)}>{extraStale ? "Clear +" : "Drop GPS feed +15m"}</button>
           <button type="button" onClick={() => setPlatformOverride((value) => value ? null : (run.station_code === "CNB" ? "8" : run.station_code === "PRYJ" ? "9" : "12"))}>
@@ -110,19 +114,16 @@ export function ReplayLabPage() {
           {(extraStale > 0 || platformOverride) && <small>Controls are indicators in mock mode; live mode requires a /replay/run platform parameter.</small>}
         </div>
         <ProofOfSilenceCounters run={run} naiveResults={naiveResults} fogResults={fogResults} cursor={playbackBase.cursor}/>
-        <div className="replay-main-grid">
-          <UncertaintyChart fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor}
-            cutoff={run.fog_mode_results?.[0]?.cutoff_min || 0}
-            onCursor={playbackBase.setCursor}/>
-          <aside className="replay-side">
-            <WhyInspector run={run} fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor} onCursor={playbackBase.setCursor}/>
-            <FallbackPreviewCard fallbacks={run.fallbacks}/>
-            <StationMapBridge run={run} stationCode={run.station_code} profile={profile}/>
-          </aside>
-        </div>
+        <UncertaintyChart fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor}
+          cutoff={run.fog_mode_results?.[0]?.cutoff_min || 0}
+          onCursor={playbackBase.setCursor}/>
+        <WhyInspector run={run} fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor} onCursor={playbackBase.setCursor}/>
+        <FallbackPreviewCard fallbacks={run.fallbacks}/>
+        <StationMapBridge run={run} stationCode={run.station_code} profile={profile}/>
         <AuditLogTable fogResults={fogResults} naiveResults={naiveResults} cursor={playbackBase.cursor} onCursor={playbackBase.setCursor}/>
       </>}
-    </main>
+      </div>
+    </section>
   );
 }
 

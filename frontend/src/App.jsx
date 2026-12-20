@@ -1,18 +1,20 @@
-import React, {lazy, Suspense, useEffect, useMemo, useState} from 'react';
+import React, {lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity, Bell, Snowflake, Route, Sun, Moon, FlaskConical} from 'lucide-react';
+import {Activity, Bell, FlaskConical, Moon, Route, Sun, TrainFront} from 'lucide-react';
 import {createTrip, getTrip, getMap, isLive} from './api';
 import {TripForm, AlertSettings} from './commuter/Forms';
-import {StatusCard, ProfilePicker, JourneySummary} from './commuter/Cards';
+import {BentoDashboard} from './commuter/BentoDashboard';
 import {stations, stationSettings} from './commuter/data';
 import {previewRoute, previewRisk} from './commuter/route';
 import {useLokoMonitor} from './commuter/useLokoMonitor';
 import {readJourney, writeJourney} from './commuter/journeyStorage';
-import {StationMap} from './commuter/StationMap';
 import {istDate} from './replay/lokoApi';
+import {applyBentoTheme, palettes, persistBentoTheme, readBentoTheme} from './bentoTheme';
+import {useBentoMotion} from './useBentoMotion';
 import './style.css';
 import './theme.css';
 import './station-map.css';
+import './bento.css';
 
 const ReplayLabPage=lazy(()=>import('./replay/ReplayLabPage').then(m=>({default:m.ReplayLabPage})));
 const arrivalMinute=train=>minutes(train?.arr_time||train?.time);
@@ -24,17 +26,14 @@ function minutes(time) {
 }
 
 function App() {
-  const [theme,setTheme]=useState(()=>{
-    try {
-      const saved=localStorage.getItem('fog-mode-theme');
-      if (saved==='light'||saved==='dark') return saved;
-    } catch {}
-    return window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-  });
-  useEffect(()=>{
-    document.documentElement.dataset.theme=theme;
-    try {localStorage.setItem('fog-mode-theme',theme)} catch {}
+  const [theme,setTheme]=useState(readBentoTheme);
+  const [motionKey,setMotionKey]=useState(0);
+  const contentRef=useRef(null);
+  useLayoutEffect(()=>{
+    applyBentoTheme(theme);
+    persistBentoTheme(theme);
   },[theme]);
+  useBentoMotion(contentRef,`${motionKey}:${theme.palette}:${theme.mode}`);
   const [section,setSection]=useState('overview');
   const [savedJourney]=useState(()=>{try{return readJourney(window.localStorage)}catch{return null}});
   const [settings,setSettings]=useState(()=>({
@@ -48,7 +47,6 @@ function App() {
   const [mapError,setMapError]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
-  const [now,setNow]=useState(Date.now());
   const catalog=stations.find(s=>s.code===settings.station);
   const hub=useMemo(()=>remoteHub?.code===settings.station
     ? {...catalog,...remoteHub,graph:catalog?.graph} : catalog,
@@ -57,15 +55,25 @@ function App() {
   const second=hub?.trains.find(t=>t.no===settings.second);
   const arrive=arrivalMinute(first), depart=departureMinute(second);
   const gap=arrive===null||depart===null?null:(depart>arrive?depart-arrive:depart+1440-arrive);
-  const valid=Boolean(first&&second&&first.no!==second.no&&gap>=15&&gap<=720);
+  const selected=Boolean(first&&second&&first.no!==second.no);
   const update=patch=>setSettings(s=>({...s,...patch}));
   const navigate=id=>{setSection(id);setError('');window.scrollTo(0,0)};
 
   const localMap=useMemo(()=>hub?.graph?previewRoute(hub.graph,settings):null,[hub?.graph,settings]);
   const route=liveMap??localMap;
-  const demoTrip=useMemo(()=>valid?previewRisk(localMap,settings,first,second):null,[localMap,settings,first,second,valid]);
-  const lokoEnabled=Boolean(section==='overview'&&hub?.remote&&valid);
+  const lokoEnabled=Boolean((section==='overview'||section==='setup')&&hub?.remote&&selected);
   const loko=useLokoMonitor(lokoEnabled,settings,first,second,localMap);
+  const liveArrival=loko.trip?.journey?.arrival?.estimatedAt;
+  const liveDeparture=loko.trip?.journey?.departure?.estimatedAt;
+  const departureDeparted=Boolean(loko.trip?.journey?.departure?.departed);
+  const liveGap=Number.isFinite(liveArrival)&&Number.isFinite(liveDeparture)
+    ?(liveDeparture-liveArrival)/60000:null;
+  const activeGap=liveGap??gap;
+  const valid=Boolean(selected&&activeGap>=15&&activeGap<=720);
+  const demoTrip=useMemo(()=>valid?previewRisk(localMap,settings,first,second):null,[localMap,settings,first,second,valid]);
+  const dashboardTrip=hub?.remote?loko.trip:trip||demoTrip;
+  const sampleMode=!hub?.remote&&!trip;
+  const sourceLabel=hub?.remote?'LOKO LIVE':trip?'AWS API':'SAMPLE DATA';
   useEffect(()=>{
     if(section==='overview'&&valid&&hub) {
       try {writeJourney(window.localStorage,settings,hub)} catch {}
@@ -121,10 +129,6 @@ function App() {
     return()=>{active=false};
   },[isLive,hub?.graph,settings.station,settings.fromPf,settings.toPf,settings.fromPosition,settings.toPosition,settings.profile,settings.familiar]);
   useEffect(()=>{
-    const timer=setInterval(()=>setNow(Date.now()),1000);
-    return()=>clearInterval(timer);
-  },[]);
-  useEffect(()=>{
     if(!isLive||!trip?.trip_id)return;
     const timer=setInterval(()=>getTrip(trip.trip_id).then(setTrip).catch(e=>setError(e.message)),30000);
     return()=>clearInterval(timer);
@@ -141,43 +145,55 @@ function App() {
     } catch(e){setError(e.message)} finally{setBusy(false)}
   }
   const nav=[['overview',Activity,'Trip overview'],['setup',Route,'Journey setup'],
-    ['alerts',Bell,'Alert settings'],['replay',FlaskConical,'Replay Lab']];
+    ['alerts',Bell,'Alert settings']];
   return <div className="app-shell min-h-screen">
-    <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><Snowflake size={25}/></div><div><strong>Fog Mode</strong><small>COMMUTER SYSTEM</small></div></div>
-      <div className="side-label">WORKSPACE</div>
-      <nav>{nav.map(([id,I,label])=><button key={id} className={'nav-item '+(section===id?'selected':'')} onClick={()=>navigate(id)}><I size={19}/>{label}</button>)}</nav>
-      <div className="side-bottom"><Snowflake size={19}/><div><b>Winter operations</b><small>Fog readiness mode</small></div></div>
-    </aside>
-    <main>
-      <header className="topbar">
-        <div className="crumb">Commuter console <span>/</span> <b>{nav.find(n=>n[0]===section)[2]}</b></div>
-        <div className="header-actions"><div className="mode"><i/>{hub?.remote?'Live monitoring':isLive?'Live API':'Demo mode'}</div>
-          <button className="theme-toggle" type="button" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}
-            aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'}>
-            {theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}<span>{theme==='dark'?'Light':'Dark'} mode</span>
-          </button>
+    <header className="bento-topbar">
+      <div className="brand-lockup"><div className="brand-mark"><TrainFront size={21}/></div>
+        <div><strong>Fog Mode</strong><small>COMMUTER INTELLIGENCE</small></div>
+        <p>Make every transfer count.</p>
+      </div>
+      <div className="topbar-tools">
+        <div className="palette-control" aria-label="Color palette">
+          <div className="palette-swatches">{palettes.map((palette,index)=><button key={palette.id} type="button"
+            className={theme.palette===palette.id?'active':''} aria-label={`${palette.name} palette`}
+            aria-pressed={theme.palette===palette.id}
+            style={{'--swatch-a':palette.a,'--swatch-b':palette.b,'--swatch-d':palette.d}}
+            onClick={()=>setTheme(current=>({...current,palette:palette.id}))}/>)}</div>
+          <span>{palettes.find(palette=>palette.id===theme.palette)?.name}</span>
         </div>
-      </header>
-      <div className="content">
+        <button className="theme-toggle" type="button" onClick={()=>setTheme(current=>({...current,mode:current.mode==='dark'?'light':'dark'}))}
+          aria-label={theme.mode==='dark'?'Switch to light mode':'Switch to dark mode'}>
+          {theme.mode==='dark'?<Sun size={17}/>:<Moon size={17}/>}<span>{theme.mode==='dark'?'Light':'Dark'}</span>
+        </button>
+        <button className="replay-trigger" type="button" onClick={()=>{setSection('replay');setMotionKey(value=>value+1)}}>
+          <FlaskConical size={16}/> Replay
+        </button>
+      </div>
+    </header>
+    <nav className="section-nav" aria-label="Commuter sections">
+      {nav.map(([id,Icon,label])=><button key={id} className={section===id?'active':''}
+        aria-current={section===id?'page':undefined} onClick={()=>{navigate(id);setMotionKey(value=>value+1)}}>
+        <Icon size={16}/>{label}</button>)}
+      <span className={`connection-mode ${hub?.remote?'live':isLive?'api':'sample'}`}>
+        <i/>{hub?.remote?'Loko live':isLive?'API connected':'Sample data'}
+      </span>
+    </nav>
+    <main className="content" ref={contentRef}>
         {section==='overview'&&<>
-          <div className="page-heading"><div><div className="eyebrow">JOURNEY MONITOR</div><h1>Transfer overview</h1><p>Monitor your connection and manage your transfer preferences.</p></div><button className="secondary" onClick={()=>navigate('setup')}><Route size={16}/> Edit journey</button></div>
-          {hub&&<JourneySummary hub={hub} first={first} second={second} date={settings.date} liveJourney={lokoEnabled?loko.trip?.journey:null} unavailable={lokoEnabled&&Boolean(loko.error)}/>}
-          <div className="overview-grid"><StatusCard trip={lokoEnabled?loko.trip:isLive?trip:demoTrip} now={now}
-            monitor={lokoEnabled?loko:null} onSetup={()=>navigate('setup')}/><ProfilePicker settings={settings} update={update}/></div>
-          {hub?.graph?<StationMap graph={hub.graph} route={route} settings={settings} update={update} error={mapError}/>
-            :<p className="form-note">No schematic is available for this station.</p>}
-          <button className="secondary alert-link" onClick={()=>navigate('alerts')}><Bell size={16}/> Alert settings</button>
+          <div className="page-heading"><div><div className="eyebrow">JOURNEY MONITOR</div><h1>Transfer overview</h1><p>Live rail data, station routing, and connection risk in one view.</p></div></div>
+          {hub&&<BentoDashboard settings={settings} update={update} hub={hub} first={first} second={second}
+            trip={dashboardTrip} liveJourney={lokoEnabled?loko.trip?.journey:null} monitor={lokoEnabled?loko:null}
+            route={route} connectionMinutes={activeGap} liveConnection={liveGap!==null}
+            sampleMode={sampleMode} onSetup={()=>navigate('setup')} onAlerts={()=>navigate('alerts')} mapError={mapError}/>}
         </>}
         {section==='setup'&&<TripForm {...{settings,update,hub,first,second,valid,save,busy}}
+          liveJourney={loko.trip?.journey} liveLoading={loko.loading} liveError={loko.error} departureDeparted={departureDeparted} onRefreshLive={loko.refresh}
           onStationSelect={selectStation} onScheduleLoaded={loadStationSchedule} onRequestLiveSchedule={requestLiveSchedule}/>}
         {section==='alerts'&&<AlertSettings {...{settings,update,valid,save,busy}}/>}
         {section==='replay'&&<Suspense fallback={<p>Loading Replay Lab…</p>}><ReplayLabPage/></Suspense>}
         {error&&<div className="error" role="alert">{error}</div>}
-        <footer>Fog Mode · Commuter workspace</footer>
-      </div>
+        <footer className="app-footer">Fog Mode · Rail data is provided by selected live API feeds.</footer>
     </main>
-    <nav className="mobile-nav">{nav.map(([id,I,label])=><button key={id} className={section===id?'active':''} onClick={()=>navigate(id)}><I size={19}/>{label}</button>)}</nav>
   </div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

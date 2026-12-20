@@ -1,52 +1,118 @@
-import React, { useMemo } from "react";
+import React from "react";
+import {
+  Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine,
+  ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis,
+} from "recharts";
 
-function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
-
-export function UncertaintyChart({ fogResults, naiveResults, cursor, cutoff, onCursor }) {
-  const width = 760, height = 230, left = 58, right = 18, top = 18, bottom = 34;
-  const innerWidth = width - left - right, innerHeight = height - top - bottom;
-  const maxEta = Math.max(cutoff + 20, ...fogResults.map((item) => item.eta_high_min));
-  const minEta = Math.min(cutoff - 20, ...fogResults.map((item) => item.eta_low_min));
-  const x = (index) => left + (fogResults.length < 2 ? 0 : (index / (fogResults.length - 1)) * innerWidth);
-  const yEta = (value) => top + ((maxEta - value) / (maxEta - minEta || 1)) * innerHeight;
-  const yMiss = (value) => 610 - 100 - value * 100;
-  const band = useMemo(() => fogResults.map((item, index) => ({
-    low: yEta(item.eta_low_min), high: yEta(item.eta_high_min), x: x(index),
-  })).map((point, index, all) => index === 0 ? "" : ` L${all[index - 1].x},${all[index - 1].low} L${point.x},${point.low}`).join("").trim(), [fogResults, minEta, maxEta]);
-  const pathLow = fogResults.map((item, index) => `${index ? "L" : "M"}${x(index)},${yEta(item.eta_low_min)}`).join(" ");
-  const pathHigh = [...fogResults].reverse().map((item, reverseIndex) => {
-    const index = fogResults.length - 1 - reverseIndex;
-    return `L${x(index)},${yEta(item.eta_high_min)}`;
-  }).join(" ");
-  const etaPath = fogResults.map((item, index) => `${index ? "L" : "M"}${x(index)},${yEta(item.eta_1_min)}`).join(" ");
-  const missPath = fogResults.map((item, index) => `${index ? "L" : "M"}${x(index)},${510 - item.p_miss * 100}`).join(" ");
-  const cutoffY = yEta(cutoff);
+function DarkTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  const row = payload.find((item) => item.payload)?.payload;
   return (
-    <section className="chart-panel panel">
+    <div className="chart-tooltip dark-tooltip">
+      <b>{row?.clock_label || label}</b>
+      {row && <>
+        <span>ETA: {row.eta_1_min} min</span>
+        <span>Band: {row.uncertainty_band?.[0]}–{row.uncertainty_band?.[1]} min</span>
+        <span>P_miss: {Math.round((row.p_miss || 0) * 100)}%</span>
+        <span>Stale: {row.stale_min || 0} min</span>
+      </>}
+    </div>
+  );
+}
+
+function MarkerShape(props) {
+  const { cx, cy, payload } = props;
+  if (payload?.decision?.startsWith("SUPPRESSED")) {
+    return <circle cx={cx} cy={cy} r={5} fill="#ffffff" stroke="#10b981" strokeWidth={3}/>;
+  }
+  if (payload?.alert_sent) {
+    return <circle cx={cx} cy={cy} r={5} fill={payload.state === "MISSED" ? "#e11d48" : "#f59e0b"} stroke="#112a46" strokeWidth={2}/>;
+  }
+  return <circle cx={cx} cy={cy} r={4} fill="#94a3b8" stroke="#112a46" strokeWidth={1}/>;
+}
+
+export function UncertaintyChart({ fogResults, cursor, cutoff, onCursor }) {
+  if (!fogResults?.length) {
+    return <section className="chart-panel bento-tile w2 h2" data-slot="d" data-bento-tile><h2>Arrival uncertainty and miss probability</h2><p className="chart-empty">No replay polls available.</p></section>;
+  }
+
+  const data = fogResults.map((item, index) => ({
+    ...item,
+    pollIndex: index,
+    uncertainty_band: item.uncertainty_band || [item.eta_low_min, item.eta_high_min],
+    eta_live_min: item.feed_stale ? null : item.eta_1_min,
+    eta_stale_min: item.feed_stale ? item.eta_1_min : null,
+  }));
+  const sent = data.filter((item) => item.alert_sent);
+  const suppressed = data.filter((item) => item.decision?.startsWith("SUPPRESSED"));
+  const noAction = data.filter((item) => !item.alert_sent && !item.decision?.startsWith("SUPPRESSED"));
+  const thresholds = data[0]?.thresholds || {};
+  const atRiskEnter = thresholds.at_risk_enter ?? 0.35;
+  const criticalEnter = thresholds.critical_enter ?? 0.70;
+  const staleRanges = [];
+  for (let index = 0; index < data.length;) {
+    if (!data[index].feed_stale) { index += 1; continue; }
+    const start = index;
+    while (index + 1 < data.length && data[index + 1].feed_stale) index += 1;
+    staleRanges.push([start, index]);
+    index += 1;
+  }
+
+  const etaValues = data.flatMap((item) => [item.eta_low_min, item.eta_high_min, cutoff]);
+  const etaDomain = [
+    Math.floor(Math.min(...etaValues) - 10),
+    Math.ceil(Math.max(...etaValues) + 10),
+  ];
+
+  return (
+    <section className="chart-panel bento-tile w2 h2" data-slot="d" data-bento-tile>
       <h2>Arrival uncertainty and miss probability</h2>
-      <svg className="uncertainty-svg" viewBox="0 0 760 560" role="img" aria-label="Replay uncertainty chart">
-        <rect x={left} y={top} width={innerWidth} height={innerHeight} rx="8" fill="#f7fafc"/>
-        {fogResults.map((item, index) => item.feed_stale ? <rect key={index} x={x(index)-9} y={top} width="18" height={innerHeight} fill="#f59e0b" opacity=".12"/> : null)}
-        <path d={`${pathLow} ${pathHigh} Z`} fill="#38bdf8" opacity=".22"/>
-        <path d={etaPath} fill="none" stroke="#112a46" strokeWidth="3"/>
-        <line x1={left} x2={width-right} y1={cutoffY} y2={cutoffY} stroke="#ef4444" strokeDasharray="7 5"/>
-        <text x={width-right} y={Math.max(top+12, cutoffY-7)} textAnchor="end" fontSize="11" fill="#b91c1c">Train 2 departure</text>
-        {fogResults.map((item, index) => {
-          let fill = "#94a3b8";
-          if (item.alert_sent) fill = item.state === "MISSED" ? "#e11d48" : "#f59e0b";
-          if (item.decision?.startsWith("SUPPRESSED")) fill = "#fff";
-          return <circle key={index} cx={x(index)} cy={yEta(item.eta_1_min)} r={index === cursor ? 7 : 4}
-            fill={fill} stroke={item.decision?.startsWith("SUPPRESSED") ? "#10b981" : "#112a46"}
-            strokeWidth="2" onClick={() => onCursor(index)} className="chart-dot"/>;
-        })}
-        <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={510} stroke="#7c3aed" strokeDasharray="3 4"/>
-        <rect x={left} y={410} width={innerWidth} height="100" rx="8" fill="#f7fafc"/>
-        {[0,.35,.70,1].map((value) => { const yy = 510-value*100; return <g key={value}><line x1={left} x2={width-right} y1={yy} y2={yy} stroke="#cbd5e1" strokeDasharray={value ? "5 5" : ""}/><text x={left-8} y={yy+4} textAnchor="end" fontSize="10" fill="#64748b">{Math.round(value*100)}%</text></g>; })}
-        <path d={missPath} fill="none" stroke="#2563eb" strokeWidth="3"/>
-        {fogResults.map((item,index) => <text key={index} x={x(index)} y="530" textAnchor="middle" fontSize="9" fill="#64748b">{item.clock_label}</text>)}
-        <text x={left} y="548" fontSize="11" fill="#64748b">Miss probability</text>
-      </svg>
-      <div className="chart-tooltip">Active poll: delay {fogResults[cursor]?.delay_min} min · stale {fogResults[cursor]?.stale_min} min · ±{fogResults[cursor]?.sigma_eff} min · P_miss {Math.round((fogResults[cursor]?.p_miss || 0)*100)}%</div>
+      <div className="chart-scroll" role="img" aria-label="Replay uncertainty and P_miss chart">
+        <div className="uncertainty-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={data} syncId="fog-replay" margin={{ top: 18, right: 12, left: 0, bottom: 8 }}
+              onClick={(state) => {
+                if (typeof state?.activeTooltipIndex === "number") onCursor(state.activeTooltipIndex);
+              }}>
+              <CartesianGrid stroke="var(--hair)" strokeDasharray="4 4"/>
+              <XAxis dataKey="pollIndex" type="number" domain={[0, Math.max(0, data.length - 1)]} allowDecimals={false}
+                tickFormatter={(index) => data[index]?.clock_label || ""} tick={{ fill: "var(--muted)", fontSize: 10 }}/>
+              <YAxis yAxisId="eta" domain={etaDomain} tick={{ fill: "var(--muted)", fontSize: 10 }} label={{ value: "ETA (min)", angle: -90, position: "insideLeft", fill: "var(--muted)", fontSize: 10 }}/>
+              <Tooltip content={<DarkTooltip/>} cursor={{ stroke: "var(--chart)", strokeDasharray: "3 4" }}/>
+              {staleRanges.map(([start, end]) => (
+                <ReferenceArea key={`${start}-${end}`} yAxisId="eta" x1={start} x2={end} fill="var(--b)" fillOpacity={0.16} label={start === end ? "GPS dropout" : undefined}/>
+              ))}
+              <ReferenceLine yAxisId="eta" y={cutoff} stroke="var(--e)" strokeDasharray="7 5" label={{ value: "Train 2 departure", fill: "var(--e-ink)", fontSize: 10, position: "insideTopRight" }}/>
+              <Area yAxisId="eta" type="monotone" dataKey="uncertainty_band" stroke="var(--chart)" fill="var(--chart)" fillOpacity={0.16} isAnimationActive={false}/>
+              <Line yAxisId="eta" type="monotone" dataKey="eta_live_min" name="Live ETA" stroke="var(--chart)" strokeWidth={3} connectNulls={false} dot={false} isAnimationActive={false}/>
+              <Line yAxisId="eta" type="monotone" dataKey="eta_stale_min" name="Stale ETA" stroke="var(--b-ink)" strokeWidth={3} strokeDasharray="5 5" connectNulls={false} dot={false} isAnimationActive={false}/>
+              <Scatter yAxisId="eta" data={sent} dataKey="eta_1_min" shape={<MarkerShape/>} onClick={(item) => onCursor(item?.payload?.pollIndex ?? item?.pollIndex ?? 0)} isAnimationActive={false}/>
+              <Scatter yAxisId="eta" data={suppressed} dataKey="eta_1_min" shape={<MarkerShape/>} onClick={(item) => onCursor(item?.payload?.pollIndex ?? item?.pollIndex ?? 0)} isAnimationActive={false}/>
+              <Scatter yAxisId="eta" data={noAction} dataKey="eta_1_min" shape={<MarkerShape/>} onClick={(item) => onCursor(item?.payload?.pollIndex ?? item?.pollIndex ?? 0)} isAnimationActive={false}/>
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="miss-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={data} syncId="fog-replay" margin={{ top: 8, right: 12, left: 0, bottom: 18 }}
+              onClick={(state) => {
+                if (typeof state?.activeTooltipIndex === "number") onCursor(state.activeTooltipIndex);
+              }}>
+              <CartesianGrid stroke="var(--hair)" strokeDasharray="4 4"/>
+              <XAxis dataKey="pollIndex" type="number" domain={[0, Math.max(0, data.length - 1)]} allowDecimals={false}
+                tickFormatter={(index) => data[index]?.clock_label || ""} tick={{ fill: "var(--muted)", fontSize: 10 }}/>
+              <YAxis domain={[0, 1]} tickFormatter={(value) => `${Math.round(value * 100)}%`} tick={{ fill: "var(--muted)", fontSize: 10 }}/>
+              <Tooltip content={<DarkTooltip/>}/>
+              <ReferenceLine y={atRiskEnter} stroke="var(--b-ink)" strokeDasharray="5 5" label={{ value: "AT_RISK", fill: "var(--b-ink)", fontSize: 10, position: "insideTopLeft" }}/>
+              <ReferenceLine y={criticalEnter} stroke="var(--e-ink)" strokeDasharray="5 5" label={{ value: "CRITICAL", fill: "var(--e-ink)", fontSize: 10, position: "insideTopLeft" }}/>
+              <Line type="monotone" dataKey="p_miss" stroke="var(--chart)" strokeWidth={3} dot={{ r: 3, fill: "var(--chart)" }} activeDot={{ r: 6 }} isAnimationActive={false}/>
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      <div className="chart-tooltip">
+        Active poll: delay {data[cursor]?.delay_min} min · stale {data[cursor]?.stale_min} min · ±{data[cursor]?.sigma_eff} min · P_miss {Math.round((data[cursor]?.p_miss || 0) * 100)}%
+      </div>
     </section>
   );
 }

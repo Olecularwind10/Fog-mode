@@ -3,7 +3,7 @@ import React from "react";
 export function ScenarioControls({ scenarios, scenarioId, onScenario, profiles, profile, onProfile, playback, speed, onSpeed, source }) {
   const pollCount = playback.pollCount;
   return (
-    <section className="replay-controls panel">
+    <section className="replay-controls bento-tile w4" data-slot="k" data-bento-tile>
       <div className="replay-tabs" role="tablist" aria-label="Replay scenarios">
         {scenarios.map((scenario) => (
           <button key={scenario.scenario_id} type="button" role="tab" aria-selected={scenarioId === scenario.scenario_id}
@@ -27,7 +27,7 @@ export function ScenarioControls({ scenarios, scenarioId, onScenario, profiles, 
         <button type="button" onClick={playback.stepForward} disabled={playback.cursor >= pollCount - 1}>Step +1</button>
         <button type="button" onClick={playback.reset}>Reset</button>
         <select aria-label="Playback speed" value={speed} onChange={(event) => onSpeed(Number(event.target.value))}>
-          <option value={1200}>1x</option><option value={350}>4x</option><option value={120}>10x</option>
+          <option value={1200}>1x</option><option value={300}>4x</option><option value={120}>10x</option>
         </select>
         <label className="scrubber">Poll {playback.cursor + 1} / {pollCount}
           <input type="range" min="0" max={Math.max(0, pollCount - 1)} value={playback.cursor}

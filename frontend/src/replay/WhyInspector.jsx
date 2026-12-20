@@ -6,9 +6,11 @@ export function WhyInspector({ run, fogResults, naiveResults, cursor, onCursor }
   if (!fog) return null;
   const nextSent = fogResults.findIndex((item, index) => index > cursor && item.alert_sent);
   const nextSuppressed = fogResults.findIndex((item, index) => index > cursor && item.decision?.startsWith("SUPPRESSED"));
+  const route = run.walk_route;
+  const istClock = fog.clock_label ? `${fog.clock_label} IST` : "IST unavailable";
   return (
-    <section className="inspector panel">
-      <div className="inspector-head"><span>Poll #{fog.poll_index}</span><b>{fog.clock_label}</b><span className={"decision " + (fog.decision || "").toLowerCase()}>{fog.decision}</span></div>
+    <section className="inspector bento-tile h2" data-slot="f" data-bento-tile>
+      <div className="inspector-head"><span>Poll #{fog.poll_index}</span><b title="Replay scenario clock">{istClock}</b><span className={"decision " + (fog.decision || "").toLowerCase()}>{fog.decision}</span></div>
       <div className="comparison"><div><small>Fog Mode</small><b>{fog.state}</b></div><div><small>Naive rule</small><b>{naive?.alert_state}</b></div></div>
       <p className="reason">{fog.why}</p>
       <div className="metric-grid">
@@ -17,8 +19,8 @@ export function WhyInspector({ run, fogResults, naiveResults, cursor, onCursor }
         <div><small>Margin vs doubt</small><b>{fog.margin_min >= 0 ? "+" : ""}{fog.margin_min} / ±{fog.sigma_eff}</b></div>
         <div><small>Miss probability</small><b>{Math.round(fog.p_miss * 100)}%</b></div>
       </div>
-      <div className="route-note"><strong>{run.walk_route?.route_summary || "Illustrative transfer route"}</strong>
-        <span>{run.walk_route?.uses_step_free_only ? "Step-free route" : "Fastest route"} · {run.walk_route?.mu_buf_min} min buffer</span></div>
+      <div className="route-note"><strong>{route?.route_summary || "Illustrative transfer route"}</strong>
+        <span>{route?.direction_hint ? `Direction: ${route.direction_hint} · ` : ""}{route?.uses_step_free_only ? "Elevator/step-free route" : "Fastest route"} · {route?.mu_buf_min ?? "—"} min buffer</span></div>
       <div className="jump-row"><button type="button" disabled={nextSent < 0} onClick={() => onCursor(nextSent)}>Next Sent</button>
         <button type="button" disabled={nextSuppressed < 0} onClick={() => onCursor(nextSuppressed)}>Next Suppressed</button></div>
     </section>

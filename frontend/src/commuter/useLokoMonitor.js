@@ -35,7 +35,9 @@ export function useLokoMonitor(enabled,settings,first,second,route) {
         nextCheck=trip.next_poll_at;
         history.current={key,state:trip.state,updatedAt:sample.incoming.updatedAt,
           sample,lastFetch:Date.now(),nextCheck};
-        setView({trip,loading:false,error:''});
+        const error=fetched.errors?.outgoing
+          ?`Train 2 live status unavailable: ${fetched.errors.outgoing}`:'';
+        setView({trip,loading:false,error});
       } catch(error) {
         if(!active)return;
         setView(old=>({trip:old.trip,loading:false,error:error.message||'Unable to retrieve Loko status.'}));

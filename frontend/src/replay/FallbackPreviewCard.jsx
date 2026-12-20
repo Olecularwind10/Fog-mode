@@ -2,7 +2,7 @@ import React from "react";
 
 export function FallbackPreviewCard({ fallbacks = [] }) {
   return (
-    <section className="fallback panel">
+    <section className="fallback bento-tile" data-slot="c" data-bento-tile>
       <h2>Ranked backups</h2>
       {!fallbacks.length ? <p>No backup trains in the current P1 snapshot.</p> : fallbacks.slice(0,2).map((item) => (
         <article key={item.train_no}><div><b>{item.train_no}</b><span>{item.train_name}</span></div>

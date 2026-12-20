@@ -11,6 +11,8 @@
 - [ ] Audit filters and JSON download work.
 - [ ] Replay Lab loads at 375 px with no horizontal page overflow.
 - [ ] Loading, retry, and mock/live source states are visible.
+- [ ] Offline Replay/API failure shows a retry action and does not silently reuse stale P_miss calculations.
+- [ ] Train and station skips do not recalculate P_miss in JavaScript.
 
 ## Commuter UI
 
@@ -33,6 +35,8 @@
 - [ ] No `.env`, AWS key, webhook token, or SNS credential is committed.
 - [ ] No raw CSV is committed.
 - [ ] `VITE_API_BASE_URL` is unset for final mock replay build.
+- [ ] No `VITE_*` name contains an API key, secret, token, password, AWS key, or credential.
+- [ ] No tracked `.env` file, raw CSV, or absolute local path is present.
 - [ ] Live API URL is verified before switching away from mock mode.
 - [ ] All P1/P3 protected files remain unchanged.
 - [ ] Dataset and station-map disclaimers remain intact.
